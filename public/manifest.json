@@ -1,0 +1,25 @@
+{
+  "name": "RxPulse Daily — AI in Pharma & Medicine",
+  "short_name": "RxPulse Daily",
+  "description": "Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, clinical trials, and healthcare.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0b1220",
+  "background_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

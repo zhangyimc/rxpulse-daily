@@ -1,0 +1,28 @@
+{
+  "name": "rxpulse-daily",
+  "version": "1.0.0",
+  "description": "Daily AI in Pharmaceutical, Healthcare, and Medicine audio briefing PWA powered by Firebase Hosting and Gemini API.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "generate:dry": "node scripts/generate.mjs --dry-run",
+    "generate:mock": "node scripts/generate.mjs --mock",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test test/pipeline.test.mjs",
+    "deploy": "npx firebase-tools deploy --only hosting"
+  },
+  "keywords": [
+    "ai",
+    "pharma",
+    "healthcare",
+    "medicine",
+    "podcast",
+    "pwa",
+    "firebase",
+    "gemini"
+  ],
+  "license": "MIT"
+}

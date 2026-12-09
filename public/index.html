@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="RxPulse Daily — Daily AI in Pharmaceutical, Healthcare, and Medicine Morning Audio Briefing."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RxPulse Daily" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <title>RxPulse Daily — AI in Pharma &amp; Medicine Briefing</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/icons/icon.svg" alt="" class="brand-icon" width="38" height="38" />
+          <div>
+            <div class="brand-title">RxPulse Daily</div>
+            <div class="brand-sub">AI in Pharma, Healthcare &amp; Medicine</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="installBtn" class="btn btn-ghost hidden" type="button" title="Install Web App">
+            Install App
+          </button>
+          <button id="copyRssBtn" class="btn btn-ghost" type="button" title="Copy Podcast RSS URL">
+            RSS Feed
+          </button>
+          <button
+            id="themeToggleBtn"
+            class="btn btn-icon"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle dark/light theme"
+          >
+            <span id="themeIcon" aria-hidden="true">☀</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="primary-column" aria-label="Briefing Player and Stories">
+          <article class="player-card" aria-live="polite">
+            <div class="player-meta-row">
+              <span id="episodeDateBadge" class="badge badge-date">Loading...</span>
+              <span id="audioModeBadge" class="badge badge-mode">Studio Audio</span>
+            </div>
+
+            <h1 id="episodeTitle" class="episode-title">Loading today’s briefing...</h1>
+            <p id="episodeSummary" class="episode-summary"></p>
+
+            <div id="demoBanner" class="demo-banner hidden">
+              <strong>Demo Briefing (Browser Voice Mode):</strong>
+              This sample episode plays using your browser’s built-in speech voice. Add your free
+              <code>GEMINI_API_KEY</code> and run <code>npm run generate</code> (or GitHub Actions)
+              for daily Gemini Studio Audio.
+            </div>
+
+            <div class="scrubber-block">
+              <input
+                id="seekSlider"
+                class="seek-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                step="1"
+                aria-label="Playback position"
+              />
+              <div class="time-row">
+                <span id="elapsedTime">00:00</span>
+                <span id="durationTime">00:00</span>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <button
+                id="skipBackBtn"
+                class="btn btn-control"
+                type="button"
+                aria-label="Rewind 15 seconds"
+              >
+                -15s
+              </button>
+
+              <button
+                id="playPauseBtn"
+                class="btn btn-play"
+                type="button"
+                aria-label="Play or pause briefing"
+              >
+                <span id="playPauseIcon" aria-hidden="true">▶</span>
+                <span id="playPauseLabel">Play Briefing</span>
+              </button>
+
+              <button
+                id="skipForwardBtn"
+                class="btn btn-control"
+                type="button"
+                aria-label="Skip forward 30 seconds"
+              >
+                +30s
+              </button>
+            </div>
+
+            <div class="speed-row" role="group" aria-label="Playback speed">
+              <span class="speed-label">Speed</span>
+              <div class="speed-pills" id="speedPills">
+                <button type="button" class="speed-pill" data-rate="0.8">0.8×</button>
+                <button type="button" class="speed-pill active" data-rate="1">1.0×</button>
+                <button type="button" class="speed-pill" data-rate="1.25">1.25×</button>
+                <button type="button" class="speed-pill" data-rate="1.5">1.5×</button>
+                <button type="button" class="speed-pill" data-rate="2">2.0×</button>
+              </div>
+            </div>
+
+            <audio id="audioEl" preload="metadata" playsinline></audio>
+          </article>
+
+          <section class="content-card">
+            <div class="tab-bar" role="tablist">
+              <button
+                id="tabStories"
+                class="tab-btn active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+              >
+                Key Stories (<span id="storyCount">0</span>)
+              </button>
+              <button
+                id="tabTranscript"
+                class="tab-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Full Transcript
+              </button>
+            </div>
+
+            <div id="storiesPanel" class="stories-list" role="tabpanel"></div>
+            <div id="transcriptPanel" class="transcript-body hidden" role="tabpanel"></div>
+          </section>
+        </section>
+
+        <aside class="archive-column" aria-label="Past Briefings">
+          <div class="archive-card">
+            <div class="archive-header">
+              <h2>Briefing Archive</h2>
+              <span id="archiveCount" class="archive-count">0 episodes</span>
+            </div>
+            <p class="archive-hint">
+              Listen on mobile: open in Safari/Chrome and tap <strong>Add to Home Screen</strong>,
+              or subscribe via <a href="/feed.xml" target="_blank" rel="noopener">Podcast RSS</a>.
+            </p>
+            <div id="archiveList" class="archive-list"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

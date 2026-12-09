@@ -1,0 +1,397 @@
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
+
+const TEXT_MODEL_FALLBACKS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const TTS_MODEL_FALLBACKS = [
+  'gemini-2.5-flash-preview-tts',
+  'gemini-2.5-flash-tts',
+  'gemini-3.1-flash-tts-preview',
+  'gemini-3.8-flash-tts',
+];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function buildModelCandidates(primaryModel, fallbacks) {
+  return [...new Set([primaryModel, ...fallbacks].filter(Boolean))];
+}
+
+async function fetchWithRetry(url, options, { fetchImpl = fetch, maxRetries = 4, baseDelayMs = 2000 } = {}) {
+  let lastError;
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, options);
+      if (response.ok) {
+        return response;
+      }
+
+      const errorText = await response.text().catch(() => '');
+      const retryable = response.status === 429 || response.status >= 500;
+      if (!retryable || attempt === maxRetries) {
+        const err = new Error(`Gemini API HTTP ${response.status}: ${errorText.slice(0, 400)}`);
+        err.status = response.status;
+        err.retryable = retryable;
+        throw err;
+      }
+
+      const retryAfterHeader = response.headers?.get?.('retry-after');
+      const retryAfterSec = retryAfterHeader ? Number.parseFloat(retryAfterHeader) : Number.NaN;
+      const waitMs = Number.isFinite(retryAfterSec)
+        ? Math.max(retryAfterSec * 1000, baseDelayMs)
+        : baseDelayMs * 2 ** attempt;
+
+      console.warn(`[gemini] HTTP ${response.status}, retrying in ${Math.round(waitMs)}ms...`);
+      await sleep(waitMs);
+    } catch (err) {
+      lastError = err;
+      if (err.retryable === false || attempt === maxRetries) break;
+      const waitMs = baseDelayMs * 2 ** attempt;
+      console.warn(`[gemini] Request error (${err.message}), retrying in ${waitMs}ms...`);
+      await sleep(waitMs);
+    }
+  }
+  throw lastError;
+}
+
+/**
+ * Generate a structured daily briefing JSON + radio script from RSS articles.
+ * @param {object} params
+ * @returns {Promise<{ title: string, summary: string, highlights: Array<object>, script: string }>}
+ */
+export async function generateBriefingScript({
+  apiKey,
+  articles,
+  dateStr,
+  model = 'gemini-2.5-flash',
+  fetchImpl = fetch,
+}) {
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is required for live script generation.');
+  }
+  if (!Array.isArray(articles) || articles.length === 0) {
+    throw new Error('No articles provided to generateBriefingScript.');
+  }
+
+  const formattedArticles = articles
+    .map(
+      (a, idx) =>
+        `[${idx + 1}] Title: ${a.title}\nSource: ${a.source}\nCategory: ${a.category}\nPublished: ${a.publishedAt || 'Recent'}\nURL: ${a.url}\nSummary: ${a.summary || 'N/A'}`
+    )
+    .join('\n\n');
+
+  const prompt = `You are the host and senior medical technology editor of "RxPulse Daily", an English-language morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine.
+
+Date of broadcast: ${dateStr}
+
+Below are today's candidate news stories gathered from public feeds:
+${formattedArticles}
+
+Instructions:
+1. Select the 4 to 6 most impactful, non-redundant stories specifically about AI in pharma, drug discovery, clinical trials, diagnostics, hospital operations, medical devices, or health policy.
+2. Produce a valid JSON object matching the schema:
+   - "title": Crisp episode headline (max 80 characters).
+   - "summary": 2 to 3 concise sentences summarizing the day's overarching theme.
+   - "highlights": Array of 4 to 6 objects, each copying the exact "url" and "source" from the candidate list, with a clean "title", concise "category" (e.g., "Drug Discovery", "Clinical AI", "Regulatory & FDA", "Diagnostics", "Health Systems"), and a 1-2 sentence "takeaway" explaining why it matters.
+   - "script": A complete single-host radio briefing script of roughly 550 to 750 words (about 3.5 to 4.5 minutes spoken):
+     * Start with a warm, crisp morning greeting naming RxPulse Daily and the date (${dateStr}).
+     * Write in natural spoken American English — like a seasoned NPR "Up First" or "Morning Edition" host talking directly to one listener. Use natural contractions ("we're", "it's", "that's", "here's"), varied sentence lengths, and conversational transitions ("Turning to...", "What makes this interesting is...", "Meanwhile..."), avoiding stiff press-release phrasing.
+     * Cover each selected highlight with clear narrative flow and plain-English "why it matters" insights.
+     * End with a clean, warm sign-off inviting listeners back tomorrow.
+     * STRICT RULES FOR SCRIPT: Plain spoken prose only. NO markdown, NO asterisks, NO bullet points, NO headings, NO sound-effect tags, and NO spoken URLs or "https://". Ground every claim strictly in the provided articles — do not invent trial numbers, funding figures, or quotes not present in the source list.`;
+
+  const body = {
+    contents: [
+      {
+        role: 'user',
+        parts: [{ text: prompt }],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.4,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        required: ['title', 'summary', 'highlights', 'script'],
+        properties: {
+          title: { type: 'STRING' },
+          summary: { type: 'STRING' },
+          highlights: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              required: ['title', 'source', 'url', 'category', 'takeaway'],
+              properties: {
+                title: { type: 'STRING' },
+                source: { type: 'STRING' },
+                url: { type: 'STRING' },
+                category: { type: 'STRING' },
+                takeaway: { type: 'STRING' },
+              },
+            },
+          },
+          script: { type: 'STRING' },
+        },
+      },
+    },
+  };
+
+  const candidates = buildModelCandidates(model, TEXT_MODEL_FALLBACKS);
+  let res;
+  for (let idx = 0; idx < candidates.length; idx += 1) {
+    const candidate = candidates[idx];
+    const url = `${GEMINI_BASE_URL}/models/${encodeURIComponent(candidate)}:generateContent`;
+    try {
+      res = await fetchWithRetry(
+        url,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(60000),
+        },
+        { fetchImpl }
+      );
+      break;
+    } catch (err) {
+      if (err.status === 404 && idx < candidates.length - 1) {
+        console.warn(`[gemini] Text model "${candidate}" returned 404, falling back to "${candidates[idx + 1]}".`);
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  const json = await res.json();
+  const rawText = json?.candidates?.[0]?.content?.parts
+    ?.map((p) => p.text || '')
+    .join('')
+    .trim();
+
+  if (!rawText) {
+    throw new Error('Gemini returned an empty response when generating the briefing script.');
+  }
+
+  const parsed = JSON.parse(rawText);
+  if (!parsed.title || !parsed.script || !Array.isArray(parsed.highlights)) {
+    throw new Error('Gemini JSON response missing required briefing fields.');
+  }
+
+  return parsed;
+}
+
+/**
+ * Split a long broadcast script into paragraph/sentence chunks under maxChars
+ * for reliable Gemini TTS generation.
+ * @param {string} script
+ * @param {number} [maxChars=1100]
+ * @returns {string[]}
+ */
+export function splitScriptForTts(script, maxChars = 1100) {
+  if (!script || typeof script !== 'string') return [];
+  const paragraphs = script
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const chunks = [];
+  let current = '';
+
+  const pushPiece = (piece) => {
+    if (!current) {
+      current = piece;
+    } else if (current.length + 2 + piece.length <= maxChars) {
+      current = `${current}\n\n${piece}`;
+    } else {
+      chunks.push(current);
+      current = piece;
+    }
+  };
+
+  for (const para of paragraphs) {
+    if (para.length <= maxChars) {
+      pushPiece(para);
+      continue;
+    }
+
+    const sentences = para.split(/(?<=[.!?])\s+/).filter(Boolean);
+    let sentenceBuf = '';
+    for (const sentence of sentences) {
+      if (sentence.length > maxChars) {
+        if (sentenceBuf) {
+          pushPiece(sentenceBuf);
+          sentenceBuf = '';
+        }
+        // Fallback word-level wrap if a single sentence is unusually long
+        const words = sentence.split(/\s+/);
+        let wordBuf = '';
+        for (const w of words) {
+          if (!wordBuf) {
+            wordBuf = w;
+          } else if (wordBuf.length + 1 + w.length <= maxChars) {
+            wordBuf = `${wordBuf} ${w}`;
+          } else {
+            pushPiece(wordBuf);
+            wordBuf = w;
+          }
+        }
+        if (wordBuf) pushPiece(wordBuf);
+      } else if (!sentenceBuf) {
+        sentenceBuf = sentence;
+      } else if (sentenceBuf.length + 1 + sentence.length <= maxChars) {
+        sentenceBuf = `${sentenceBuf} ${sentence}`;
+      } else {
+        pushPiece(sentenceBuf);
+        sentenceBuf = sentence;
+      }
+    }
+    if (sentenceBuf) pushPiece(sentenceBuf);
+  }
+
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+/**
+ * Extract raw 16-bit LE mono PCM bytes and sample rate from Gemini inlineData.
+ * Strips WAV/RIFF headers if present.
+ * @param {{ data: string, mimeType?: string }} inlineData
+ * @returns {{ pcm: Buffer, sampleRate: number }}
+ */
+export function extractPcmFromInlineData(inlineData) {
+  if (!inlineData?.data) {
+    throw new Error('Missing inlineData.data in TTS response.');
+  }
+
+  let sampleRate = 24000;
+  const rateMatch = (inlineData.mimeType || '').match(/rate=(\d+)/i);
+  if (rateMatch) {
+    sampleRate = Number.parseInt(rateMatch[1], 10) || 24000;
+  }
+
+  const rawBuffer = Buffer.from(inlineData.data, 'base64');
+
+  // If the model returned a RIFF/WAVE container, extract the raw PCM payload
+  if (
+    rawBuffer.length >= 44 &&
+    rawBuffer.toString('ascii', 0, 4) === 'RIFF' &&
+    rawBuffer.toString('ascii', 8, 12) === 'WAVE'
+  ) {
+    let offset = 12;
+    while (offset + 8 <= rawBuffer.length) {
+      const chunkId = rawBuffer.toString('ascii', offset, offset + 4);
+      const chunkSize = rawBuffer.readUInt32LE(offset + 4);
+      if (chunkId === 'fmt ' && offset + 20 <= rawBuffer.length) {
+        const wavRate = rawBuffer.readUInt32LE(offset + 12);
+        if (wavRate > 0) sampleRate = wavRate;
+      }
+      if (chunkId === 'data') {
+        const start = offset + 8;
+        const end = Math.min(start + chunkSize, rawBuffer.length);
+        return { pcm: rawBuffer.subarray(start, end), sampleRate };
+      }
+      offset += 8 + chunkSize + (chunkSize % 2);
+    }
+    return { pcm: rawBuffer.subarray(44), sampleRate };
+  }
+
+  return { pcm: rawBuffer, sampleRate };
+}
+
+/**
+ * Synthesize speech chunks using Gemini native TTS (`generateContent` with AUDIO modality).
+ * @param {object} params
+ * @returns {Promise<{ chunks: Buffer[], sampleRate: number }>}
+ */
+export async function synthesizeSpeechChunks({
+  apiKey,
+  script,
+  model = 'gemini-2.5-flash-preview-tts',
+  voice = 'Sulafat',
+  fetchImpl = fetch,
+  delayMs = 2000,
+}) {
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is required for Gemini TTS.');
+  }
+
+  const textChunks = splitScriptForTts(script);
+  if (textChunks.length === 0) {
+    throw new Error('Script is empty; cannot synthesize speech.');
+  }
+
+  const pcmChunks = [];
+  let sampleRate = 24000;
+  const candidates = buildModelCandidates(model, TTS_MODEL_FALLBACKS);
+  let activeModelIndex = 0;
+
+  for (let i = 0; i < textChunks.length; i += 1) {
+    if (i > 0 && delayMs > 0) {
+      await sleep(delayMs);
+    }
+
+    const promptText = `Read this morning podcast segment aloud in a warm, natural, conversational NPR-style human host voice with unhurried pacing, natural breath pauses, and subtle vocal inflection:\n\n${textChunks[i]}`;
+    const body = {
+      contents: [
+        {
+          role: 'user',
+          parts: [{ text: promptText }],
+        },
+      ],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {
+              voiceName: voice,
+            },
+          },
+        },
+      },
+    };
+
+    let res;
+    while (activeModelIndex < candidates.length) {
+      const candidate = candidates[activeModelIndex];
+      const url = `${GEMINI_BASE_URL}/models/${encodeURIComponent(candidate)}:generateContent`;
+      try {
+        res = await fetchWithRetry(
+          url,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(90000),
+          },
+          { fetchImpl }
+        );
+        break;
+      } catch (err) {
+        if (err.status === 404 && i === 0 && activeModelIndex < candidates.length - 1) {
+          console.warn(
+            `[gemini] TTS model "${candidate}" returned 404, falling back to "${candidates[activeModelIndex + 1]}".`
+          );
+          activeModelIndex += 1;
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    const json = await res.json();
+    const parts = json?.candidates?.[0]?.content?.parts || [];
+    const audioPart = parts.find((p) => p.inlineData?.data);
+    if (!audioPart) {
+      throw new Error(`Gemini TTS chunk ${i + 1}/${textChunks.length} returned no audio inlineData.`);
+    }
+
+    const extracted = extractPcmFromInlineData(audioPart.inlineData);
+    sampleRate = extracted.sampleRate;
+    pcmChunks.push(extracted.pcm);
+  }
+
+  return { chunks: pcmChunks, sampleRate };
+}

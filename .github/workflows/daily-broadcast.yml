@@ -1,0 +1,67 @@
+name: Daily RxPulse Briefing
+
+on:
+  schedule:
+    - cron: '0 11 * * *' # 06:00 EST / 07:00 EDT daily
+  workflow_dispatch:
+    inputs:
+      skip_tts:
+        description: 'Skip Gemini TTS audio synthesis (text briefing only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ensure ffmpeg is installed
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Generate daily AI pharma & medicine briefing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.web.app', vars.FIREBASE_PROJECT_ID) }}
+          GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts' }}
+          GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE || 'Sulafat' }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.skip_tts }}" = "true" ]; then
+            ARGS="--skip-tts"
+          fi
+          node scripts/generate.mjs $ARGS
+
+      - name: Commit updated briefing assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/episodes.json public/episodes public/feed.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(briefing): update daily RxPulse broadcast"
+            git push
+          else
+            echo "No briefing changes to commit."
+          fi
+
+      - name: Deploy to Firebase Hosting (Spark free tier)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live

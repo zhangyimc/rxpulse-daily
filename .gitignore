@@ -1,0 +1,5 @@
+.env
+node_modules/
+.firebase/
+*.tmp.wav
+.DS_Store

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RxPulse Daily — AI in Pharma &amp; Medicine</title>
+    <link>https://rxpulse-daily.web.app</link>
+    <atom:link href="https://rxpulse-daily.web.app/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
+    <language>en-us</language>
+    <lastBuildDate>Wed, 09 Dec 2026 11:00:00 GMT</lastBuildDate>
+    <itunes:author>RxPulse Daily</itunes:author>
+    <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
+    <itunes:category text="Science" />
+    <itunes:category text="Technology" />
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:image href="https://rxpulse-daily.web.app/icons/icon.svg" />
+  </channel>
+</rss>

@@ -1,0 +1,352 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { PassThrough } from 'node:stream';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+import {
+  computePcmDurationSeconds,
+  concatPcmWithSilence,
+  encodeAudioFile,
+  pcmToWavBuffer,
+} from '../scripts/lib/audio.mjs';
+import {
+  extractPcmFromInlineData,
+  splitScriptForTts,
+  synthesizeSpeechChunks,
+} from '../scripts/lib/gemini.mjs';
+import { generatePodcastRss } from '../scripts/lib/podcast-rss.mjs';
+import { dedupeArticles, isAiPharmaRelevant, parseFeedXml } from '../scripts/lib/rss.mjs';
+import { pruneOldAudioFiles, upsertEpisode } from '../scripts/lib/storage.mjs';
+import { createPreviewServer } from '../scripts/preview.mjs';
+
+const execFileAsync = promisify(execFile);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+
+test('RSS 2.0 & Atom parsing, AI relevance filter, and deduplication', () => {
+  const rssXml = `<?xml version="1.0"?>
+  <rss version="2.0"><channel>
+    <item>
+      <title><![CDATA[AI Drug Discovery &amp; Oncology Trial Update - Fierce Biotech]]></title>
+      <link>https://example.com/story1?utm_source=rss&amp;utm_medium=feed</link>
+      <pubDate>Wed, 09 Dec 2026 09:00:00 GMT</pubDate>
+      <description><![CDATA[<p>Machine learning speeds up lead design.</p>]]></description>
+      <source>Fierce Biotech</source>
+    </item>
+    <item>
+      <title>Quarterly Dividend Announced</title>
+      <link>https://example.com/dividend</link>
+      <pubDate>Wed, 09 Dec 2026 08:00:00 GMT</pubDate>
+      <description>Routine financial report with no tech news.</description>
+    </item>
+  </channel></rss>`;
+
+  const atomXml = `<?xml version="1.0"?>
+  <feed xmlns="http://www.w3.org/2005/Atom">
+    <entry>
+      <title>AI Drug Discovery &amp; Oncology Trial Update - STAT</title>
+      <link rel="alternate" href="https://example.com/story1" />
+      <updated>2026-12-09T09:10:00Z</updated>
+      <summary>Duplicate story via Atom feed.</summary>
+    </entry>
+    <entry>
+      <title>Clinical Generative AI Guidelines Released</title>
+      <link rel="alternate" href="https://example.com/story2" />
+      <published>2026-12-09T10:00:00Z</published>
+      <summary>Hospital safety rules for large language models.</summary>
+    </entry>
+  </feed>`;
+
+  const rssItems = parseFeedXml(rssXml, { name: 'Fierce', preFiltered: false });
+  assert.equal(rssItems.length, 2);
+  assert.equal(rssItems[0].title, 'AI Drug Discovery & Oncology Trial Update - Fierce Biotech');
+  assert.equal(rssItems[0].summary, 'Machine learning speeds up lead design.');
+
+  const atomItems = parseFeedXml(atomXml, { name: 'AtomFeed', preFiltered: false });
+  assert.equal(atomItems.length, 2);
+  assert.equal(atomItems[0].url, 'https://example.com/story1');
+
+  const combined = [...rssItems, ...atomItems];
+  const relevant = combined.filter((a) => isAiPharmaRelevant(a));
+  assert.equal(relevant.length, 3);
+
+  const deduped = dedupeArticles(relevant);
+  assert.equal(deduped.length, 2);
+});
+
+test('PCM concatenation, WAV header validation, duration, and local audio encoding', async () => {
+  const sampleRate = 24000;
+  const chunk1 = Buffer.alloc(sampleRate * 2 * 0.5, 1); // 0.5s
+  const chunk2 = Buffer.alloc(sampleRate * 2 * 0.5, 2); // 0.5s
+  const combined = concatPcmWithSilence([chunk1, chunk2], sampleRate, 0.5);
+
+  // Expected total duration: 0.5 + 0.5 (gap) + 0.5 = 1.5s => 72000 bytes
+  assert.equal(combined.length, 72000);
+  assert.equal(computePcmDurationSeconds(combined.length, sampleRate), 2);
+
+  const wav = pcmToWavBuffer(combined, sampleRate, 1, 16);
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
+  assert.equal(wav.readUInt32LE(24), sampleRate);
+  assert.equal(wav.readUInt32LE(40), combined.length);
+
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rxpulse-audio-'));
+  try {
+    const encoded = await encodeAudioFile({
+      pcmBuffer: combined,
+      sampleRate,
+      outDir: tmpDir,
+      baseName: 'test-clip',
+    });
+    assert.ok(encoded.sizeBytes > 0);
+    assert.ok(['audio/mpeg', 'audio/mp4', 'audio/wav'].includes(encoded.mimeType));
+    const stat = await fs.stat(path.join(tmpDir, encoded.filename));
+    assert.equal(stat.size, encoded.sizeBytes);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('upsertEpisode and pruneOldAudioFiles manage rolling 30-day archive', async () => {
+  const demo = { id: '2026-12-01', date: '2026-12-01', isDemo: true, audioUrl: null };
+  const ep1 = { id: '2026-12-08', date: '2026-12-08', isDemo: false, audioUrl: '/episodes/2026-12-08.m4a' };
+  const ep2 = { id: '2026-12-09', date: '2026-12-09', isDemo: false, audioUrl: '/episodes/2026-12-09.m4a' };
+  const ep3 = { id: '2026-12-10', date: '2026-12-10', isDemo: false, audioUrl: '/episodes/2026-12-10.m4a' };
+
+  let list = upsertEpisode([demo], ep1, 2);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].id, '2026-12-08');
+
+  list = upsertEpisode(list, ep2, 2);
+  list = upsertEpisode(list, ep3, 2);
+  assert.equal(list.length, 2);
+  assert.deepEqual(
+    list.map((e) => e.id),
+    ['2026-12-10', '2026-12-09']
+  );
+
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rxpulse-prune-'));
+  try {
+    await fs.writeFile(path.join(tmpDir, '.gitkeep'), '');
+    await fs.writeFile(path.join(tmpDir, '2026-12-08.m4a'), 'old');
+    await fs.writeFile(path.join(tmpDir, '2026-12-09.m4a'), 'keep');
+    await fs.writeFile(path.join(tmpDir, '2026-12-10.m4a'), 'keep');
+
+    const removed = await pruneOldAudioFiles(tmpDir, list);
+    assert.deepEqual(removed, ['2026-12-08.m4a']);
+    const remaining = await fs.readdir(tmpDir);
+    assert.ok(remaining.includes('.gitkeep'));
+    assert.ok(remaining.includes('2026-12-09.m4a'));
+    assert.ok(!remaining.includes('2026-12-08.m4a'));
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('generatePodcastRss emits valid XML with escaping and enclosures', () => {
+  const xml = generatePodcastRss({
+    siteUrl: 'https://demo.web.app/',
+    episodes: [
+      {
+        id: '2026-12-09',
+        date: '2026-12-09',
+        publishedAt: '2026-12-09T11:00:00.000Z',
+        title: 'AI & Pharma: "Phase II" Update',
+        summary: 'Summary with <tags> & quotes.',
+        audioUrl: '/episodes/2026-12-09.m4a',
+        audioMimeType: 'audio/mp4',
+        audioSizeBytes: 123456,
+        durationSeconds: 185,
+      },
+      {
+        id: '2026-12-08',
+        date: '2026-12-08',
+        title: 'Text-only episode',
+        summary: 'No audio.',
+        audioUrl: null,
+      },
+    ],
+  });
+
+  assert.ok(xml.includes('<title>AI &amp; Pharma: &quot;Phase II&quot; Update</title>'));
+  assert.ok(xml.includes('url="https://demo.web.app/episodes/2026-12-09.m4a"'));
+  assert.ok(xml.includes('length="123456" type="audio/mp4"'));
+  assert.ok(xml.includes('<itunes:duration>03:05</itunes:duration>'));
+  assert.ok(!xml.includes('Text-only episode'));
+});
+
+test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV stripping', () => {
+  const longPara = Array.from({ length: 18 }, (_, i) => `Sentence number ${i + 1} is concise.`).join(
+    ' '
+  );
+  const script = `Intro paragraph.\n\n${longPara}\n\nClosing remarks.`;
+  const chunks = splitScriptForTts(script, 250);
+  assert.ok(chunks.length >= 3);
+  for (const chunk of chunks) {
+    assert.ok(chunk.length <= 250);
+  }
+
+  const rawPcm = Buffer.from([1, 2, 3, 4, 5, 6]);
+  const extractedRaw = extractPcmFromInlineData({
+    data: rawPcm.toString('base64'),
+    mimeType: 'audio/L16;rate=24000',
+  });
+  assert.equal(extractedRaw.sampleRate, 24000);
+  assert.deepEqual(extractedRaw.pcm, rawPcm);
+
+  const wavWrapped = pcmToWavBuffer(rawPcm, 16000, 1, 16);
+  const extractedWav = extractPcmFromInlineData({
+    data: wavWrapped.toString('base64'),
+    mimeType: 'audio/wav',
+  });
+  assert.equal(extractedWav.sampleRate, 16000);
+  assert.deepEqual(extractedWav.pcm, rawPcm);
+});
+
+test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404', async () => {
+  const samplePcm = Buffer.from([10, 20, 30, 40]);
+  const calls = [];
+  const mockFetch = async (url) => {
+    calls.push(url);
+    if (calls.length === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Model not found' } }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: 'audio/L16;rate=24000',
+                    data: samplePcm.toString('base64'),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const result = await synthesizeSpeechChunks({
+    apiKey: 'test-key',
+    script: 'Hello listeners, welcome to RxPulse Daily.',
+    model: 'gemini-2.5-flash-preview-tts',
+    voice: 'Sulafat',
+    fetchImpl: mockFetch,
+    delayMs: 0,
+  });
+
+  assert.equal(calls.length, 2);
+  assert.ok(calls[0].includes('gemini-2.5-flash-preview-tts'));
+  assert.ok(calls[1].includes('gemini-2.5-flash-tts'));
+  assert.equal(result.sampleRate, 24000);
+  assert.equal(result.chunks.length, 1);
+  assert.deepEqual(result.chunks[0], samplePcm);
+});
+
+async function dispatchHttp(server, reqPath, headers = {}) {
+  const reqSocket = new PassThrough();
+  const resSocket = new PassThrough();
+  const req = new http.IncomingMessage(reqSocket);
+  req.method = 'GET';
+  req.url = reqPath;
+  req.headers = Object.fromEntries(
+    Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])
+  );
+
+  const res = new http.ServerResponse(req);
+  res.assignSocket(resSocket);
+
+  const chunks = [];
+  resSocket.on('data', (chunk) => chunks.push(chunk));
+
+  await new Promise((resolve, reject) => {
+    res.on('finish', resolve);
+    res.on('error', reject);
+    server.emit('request', req, res);
+  });
+
+  const raw = Buffer.concat(chunks);
+  const headerEnd = raw.indexOf('\r\n\r\n');
+  const headerText = headerEnd >= 0 ? raw.subarray(0, headerEnd).toString('utf8') : '';
+  const body = headerEnd >= 0 ? raw.subarray(headerEnd + 4) : raw;
+
+  const parsedHeaders = {};
+  for (const line of headerText.split('\r\n').slice(1)) {
+    const colonIdx = line.indexOf(':');
+    if (colonIdx > 0) {
+      parsedHeaders[line.slice(0, colonIdx).trim().toLowerCase()] = line
+        .slice(colonIdx + 1)
+        .trim();
+    }
+  }
+
+  return {
+    status: res.statusCode,
+    headers: parsedHeaders,
+    body,
+    text: () => body.toString('utf8'),
+    json: () => JSON.parse(body.toString('utf8')),
+  };
+}
+
+test('End-to-end mock CLI run and HTTP 206 Range preview server', async () => {
+  const tmpPublic = await fs.mkdtemp(path.join(os.tmpdir(), 'rxpulse-e2e-'));
+  try {
+    await execFileAsync(
+      process.execPath,
+      [
+        path.join(PROJECT_ROOT, 'scripts/generate.mjs'),
+        '--mock',
+        '--date=2026-12-09',
+        `--out-dir=${tmpPublic}`,
+      ],
+      { cwd: PROJECT_ROOT }
+    );
+
+    const manifestRaw = await fs.readFile(path.join(tmpPublic, 'data/episodes.json'), 'utf8');
+    const manifest = JSON.parse(manifestRaw);
+    assert.equal(manifest.episodes.length, 1);
+    const ep = manifest.episodes[0];
+    assert.equal(ep.id, '2026-12-09');
+    assert.ok(ep.audioUrl?.startsWith('/episodes/2026-12-09.'));
+    assert.ok(ep.audioSizeBytes > 0);
+
+    const feedXml = await fs.readFile(path.join(tmpPublic, 'feed.xml'), 'utf8');
+    assert.ok(feedXml.includes(ep.audioUrl));
+
+    // Also copy index.html so preview server can serve `/`
+    await fs.copyFile(path.join(PROJECT_ROOT, 'public/index.html'), path.join(tmpPublic, 'index.html'));
+
+    const server = createPreviewServer({ publicDir: tmpPublic });
+
+    const homeRes = await dispatchHttp(server, '/');
+    assert.equal(homeRes.status, 200);
+    assert.ok(homeRes.text().includes('RxPulse Daily'));
+
+    const jsonRes = await dispatchHttp(server, '/data/episodes.json');
+    assert.equal(jsonRes.status, 200);
+    assert.equal(jsonRes.json().episodes[0].id, '2026-12-09');
+
+    const rangeRes = await dispatchHttp(server, ep.audioUrl, { Range: 'bytes=0-99' });
+    assert.equal(rangeRes.status, 206);
+    assert.match(String(rangeRes.headers['content-range'] || ''), /^bytes 0-99\/\d+$/);
+    assert.equal(rangeRes.body.length, 100);
+  } finally {
+    await fs.rm(tmpPublic, { recursive: true, force: true });
+  }
+});

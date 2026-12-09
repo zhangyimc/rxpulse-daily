@@ -1,0 +1,56 @@
+{
+  "updatedAt": "2026-12-09T11:00:00.000Z",
+  "siteUrl": "https://rxpulse-daily.web.app",
+  "episodes": [
+    {
+      "id": "2026-12-09",
+      "date": "2026-12-09",
+      "publishedAt": "2026-12-09T11:00:00.000Z",
+      "title": "Demo Briefing: Multimodal Drug Discovery, Clinical Trial AI & FDA Monitoring",
+      "summary": "A sample RxPulse Daily broadcast highlighting how foundation models are compressing small-molecule lead optimization, enriching oncology clinical trials, and streamlining hospital documentation.",
+      "audioUrl": null,
+      "audioMimeType": null,
+      "audioSizeBytes": 0,
+      "durationSeconds": 245,
+      "isDemo": true,
+      "highlights": [
+        {
+          "title": "Foundation Models Accelerate Small-Molecule Lead Optimization Across Oncology Pipelines",
+          "source": "Fierce Biotech",
+          "url": "https://www.fiercebiotech.com/",
+          "category": "Drug Discovery",
+          "takeaway": "Closed-loop generative chemistry paired with automated assay validation is trimming months off preclinical candidate selection."
+        },
+        {
+          "title": "FDA Clarifies Post-Market Drift Benchmarks for Adaptive Clinical Decision Support AI",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/",
+          "category": "Regulatory & FDA",
+          "takeaway": "Predetermined change control plans give developers a clearer compliance path for continuous model updates in hospitals."
+        },
+        {
+          "title": "Digital Pathology Foundation Embeddings Improve Phase II Biomarker Stratification",
+          "source": "npj Digital Medicine",
+          "url": "https://www.nature.com/npjdigitalmed/",
+          "category": "Clinical AI",
+          "takeaway": "Combining routine H&E slide embeddings with genomic markers helps sponsors enrich responsive patient cohorts."
+        },
+        {
+          "title": "Health Systems Expand Ambient AI Scribes After Measuring Drops in After-Hours Charting",
+          "source": "Fierce Healthcare",
+          "url": "https://www.fiercehealthcare.com/",
+          "category": "Health Systems",
+          "takeaway": "Clinician-in-the-loop drafting tools are moving from pilot wards to enterprise-wide outpatient deployments."
+        },
+        {
+          "title": "Large-Scale Protein-Ligand Benchmarks Expose Generalization Gaps on Novel Targets",
+          "source": "Nature Biotechnology",
+          "url": "https://www.nature.com/nbt/",
+          "category": "Biotech Research",
+          "takeaway": "New out-of-distribution evaluations are pushing structural biology models toward stronger physics-grounded generalization."
+        }
+      ],
+      "script": "Good morning, and welcome to RxPulse Daily for December 9, 2026. I am your host, bringing you your daily briefing on artificial intelligence across pharmaceuticals, clinical research, and healthcare delivery.\n\nOur lead story today focuses on early-stage drug discovery, where biopharma R&D teams are increasingly pairing molecular foundation models with automated medicinal chemistry loops. Instead of running separate virtual screens and slow sequential synthesis cycles, teams are co-optimizing potency, selectivity, and metabolic stability in tight digital-to-wet-lab iterations. For pharma leaders, the real payoff is not just generating novel molecules, but reaching IND-enabling milestones with fewer dead-end compounds.\n\nTurning to regulatory policy, the FDA has detailed clearer expectations for adaptive clinical decision support tools deployed inside hospital networks. The guidance centers on continuous post-market monitoring for model drift across diverse patient demographics, alongside predetermined change control plans. That framework gives health systems and medical AI vendors a practical blueprint for updating models safely without triggering full re-submissions for routine recalibrations.\n\nIn clinical development, new findings published in npj Digital Medicine highlight how multimodal digital pathology models can improve patient stratification in oncology trials. By combining routine histology slide embeddings with targeted genomic panels, researchers identified responder subgroups more reliably than single-modality baselines. That kind of biomarker enrichment helps sponsors design leaner, better-powered Phase II and Phase III studies.\n\nMeanwhile, on the hospital operations side, several major health systems reported expanding ambient clinical documentation tools across outpatient clinics. Early operational evaluations show meaningful reductions in after-hours electronic health record charting, while keeping physicians directly responsible for reviewing and signing every clinical note.\n\nFinally, a benchmarking study in Nature Biotechnology serves as an important reality check for computational structural biology. When tested on truly unseen protein families outside training distributions, co-folding models showed wider accuracy gaps than on standard benchmarks, underscoring why experimental validation remains indispensable.\n\nThat wraps up today's demo edition of RxPulse Daily. Explore the linked source cards on your screen, and configure your free Gemini API key to generate live daily audio broadcasts automatically. Have a great morning."
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+import { realpathSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { concatPcmWithSilence, encodeAudioFile } from './lib/audio.mjs';
+import { generateBriefingScript, synthesizeSpeechChunks } from './lib/gemini.mjs';
+import { generatePodcastRss } from './lib/podcast-rss.mjs';
+import { fetchDailyNews } from './lib/rss.mjs';
+import { loadEpisodes, pruneOldAudioFiles, saveEpisodes, upsertEpisode } from './lib/storage.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+
+async function loadEnvFile(envPath) {
+  try {
+    const content = await fs.readFile(envPath, 'utf8');
+    for (const rawLine of content.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const eqIdx = line.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = line.slice(0, eqIdx).trim();
+      let val = line.slice(eqIdx + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (key && !(key in process.env)) {
+        process.env[key] = val;
+      }
+    }
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+}
+
+function parseArgs(argv) {
+  const opts = {
+    date: new Date().toISOString().slice(0, 10),
+    dryRun: false,
+    skipTts: false,
+    mock: false,
+    outDir: path.join(PROJECT_ROOT, 'public'),
+    maxEpisodes: Number.parseInt(process.env.MAX_EPISODES || '30', 10) || 30,
+  };
+
+  for (const arg of argv) {
+    if (arg === '--dry-run') opts.dryRun = true;
+    else if (arg === '--skip-tts') opts.skipTts = true;
+    else if (arg === '--mock') opts.mock = true;
+    else if (arg.startsWith('--date=')) opts.date = arg.slice('--date='.length);
+    else if (arg.startsWith('--out-dir=')) {
+      opts.outDir = path.resolve(process.cwd(), arg.slice('--out-dir='.length));
+    } else if (arg.startsWith('--max-episodes=')) {
+      const n = Number.parseInt(arg.slice('--max-episodes='.length), 10);
+      if (Number.isFinite(n) && n > 0) opts.maxEpisodes = n;
+    }
+  }
+
+  return opts;
+}
+
+async function resolveSiteUrl() {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
+  try {
+    const rcRaw = await fs.readFile(path.join(PROJECT_ROOT, '.firebaserc'), 'utf8');
+    const rc = JSON.parse(rcRaw);
+    const projectId = rc?.projects?.default;
+    if (projectId && projectId !== 'your-firebase-project-id') {
+      return `https://${projectId}.web.app`;
+    }
+  } catch {
+    // Ignore missing .firebaserc
+  }
+  return 'https://rxpulse-daily.web.app';
+}
+
+function createMockArticles(dateStr) {
+  return [
+    {
+      title: 'Foundation Models Cut Early Small-Molecule Hit Optimization Cycles in Phase-Ready Oncology Pipeline',
+      source: 'Fierce Biotech',
+      category: 'Drug Discovery',
+      url: 'https://www.fiercebiotech.com/',
+      publishedAt: `${dateStr}T08:30:00.000Z`,
+      summary:
+        'Biopharma R&D teams reported combining multimodal structure predictors with automated synthesis loops to narrow lead candidates faster.',
+    },
+    {
+      title: 'FDA Outlines Lifecycle Monitoring Guidance for Adaptive Clinical Decision Support Algorithms',
+      source: 'STAT News',
+      category: 'Regulatory & FDA',
+      url: 'https://www.statnews.com/',
+      publishedAt: `${dateStr}T07:45:00.000Z`,
+      summary:
+        'Regulators detailed post-market drift benchmarks and predetermined change control plans for hospital-deployed machine learning tools.',
+    },
+    {
+      title: 'Multimodal Pathology AI Improves Biomarker Stratification in Retrospective Phase II Trial Analysis',
+      source: 'npj Digital Medicine',
+      category: 'Clinical AI',
+      url: 'https://www.nature.com/npjdigitalmed/',
+      publishedAt: `${dateStr}T06:20:00.000Z`,
+      summary:
+        'Researchers validated whole-slide foundation embeddings paired with genomic panels across multi-center cohorts.',
+    },
+    {
+      title: 'Health Systems Deploy Ambient Clinical Documentation Agents to Curb Physician Charting Fatigue',
+      source: 'Fierce Healthcare',
+      category: 'Health Systems',
+      url: 'https://www.fiercehealthcare.com/',
+      publishedAt: `${dateStr}T05:15:00.000Z`,
+      summary:
+        'Multi-hospital pilots highlighted measurable reductions in after-hours EHR documentation time alongside clinician-in-the-loop audits.',
+    },
+  ];
+}
+
+function createMockBriefing(dateStr, articles) {
+  const highlights = articles.map((a) => ({
+    title: a.title,
+    source: a.source,
+    url: a.url,
+    category: a.category,
+    takeaway: a.summary,
+  }));
+
+  const script = [
+    `Good morning, and welcome to RxPulse Daily for ${dateStr}. I am your briefing host, bringing you the top developments where artificial intelligence meets pharmaceuticals, clinical trials, and modern medicine.`,
+    `Our lead story comes from drug discovery, where R&D teams are pairing molecular foundation models with automated medicinal chemistry loops. Rather than screening millions of compounds sequentially, researchers are iterating on potency, selectivity, and ADME properties in parallel, trimming months from early preclinical candidate selection.`,
+    `On the regulatory front, the FDA has clarified expectations for adaptive clinical decision support software. The updated guidance emphasizes continuous real-world performance monitoring and predetermined change control plans, giving health systems and software developers a clearer pathway to update models safely without starting from scratch.`,
+    `In clinical research, a new study in npj Digital Medicine shows how multimodal pathology AI can stratify trial participants using routine histology slides alongside genomic signatures. For pharma sponsors, sharper patient enrichment could make Phase II and Phase III oncology trials smaller, faster, and more likely to succeed.`,
+    `Finally, across hospital operations, major health systems are expanding ambient clinical documentation pilots. Early operational metrics point to significant drops in after-hours electronic health record charting, while keeping clinicians firmly in review of every signed note.`,
+    `That is your RxPulse Daily briefing for ${dateStr}. Check the story cards on screen for full source links, and join us again tomorrow morning.`,
+  ].join('\n\n');
+
+  return {
+    title: `AI Drug Optimization, FDA Adaptive Guidance & Pathology Stratification (${dateStr})`,
+    summary:
+      'Today’s briefing covers multimodal drug design acceleration, updated FDA lifecycle rules for adaptive clinical AI, digital pathology trial stratification, and ambient charting in hospitals.',
+    highlights,
+    script,
+  };
+}
+
+function createSyntheticTonePcm(sampleRate = 24000, durationSec = 1.6) {
+  const totalSamples = Math.round(sampleRate * durationSec);
+  const buf = Buffer.alloc(totalSamples * 2);
+  for (let i = 0; i < totalSamples; i += 1) {
+    const t = i / sampleRate;
+    const freq = t < 0.8 ? 440 : 554.37;
+    const env = Math.min(1, t * 12) * Math.min(1, (durationSec - t) * 8);
+    const sample = Math.round(Math.sin(2 * Math.PI * freq * t) * 0.18 * env * 32767);
+    buf.writeInt16LE(sample, i * 2);
+  }
+  return buf;
+}
+
+export async function runGenerate(argv = process.argv.slice(2)) {
+  await loadEnvFile(path.join(PROJECT_ROOT, '.env'));
+  const opts = parseArgs(argv);
+  const siteUrl = await resolveSiteUrl();
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  const textModel = process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash';
+  const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+  const ttsVoice = process.env.GEMINI_TTS_VOICE || 'Sulafat';
+  const lookbackHours = Number.parseInt(process.env.LOOKBACK_HOURS || '48', 10) || 48;
+
+  console.log(`[rxpulse] Date: ${opts.date} | OutDir: ${opts.outDir}`);
+  if (opts.mock) console.log('[rxpulse] Running in --mock offline mode.');
+  if (opts.dryRun) console.log('[rxpulse] Running in --dry-run mode (no files will be written).');
+
+  let articles;
+  let rssStats;
+  if (opts.mock) {
+    articles = createMockArticles(opts.date);
+    rssStats = { selectedCount: articles.length, totalFeeds: 0, mock: true };
+  } else {
+    const fetched = await fetchDailyNews({ lookbackHours, maxItems: 25 });
+    articles = fetched.articles;
+    rssStats = fetched.stats;
+    console.log(
+      `[rxpulse] RSS fetched: ${rssStats.selectedCount} selected from ${rssStats.succeededFeeds}/${rssStats.totalFeeds} feeds.`
+    );
+  }
+
+  if (articles.length === 0) {
+    throw new Error('No relevant AI in pharma/healthcare articles found.');
+  }
+
+  let briefing;
+  if (opts.mock) {
+    briefing = createMockBriefing(opts.date, articles);
+  } else {
+    if (!apiKey) {
+      throw new Error(
+        'Missing GEMINI_API_KEY. Set it in .env or environment variables, or pass --mock for offline testing.'
+      );
+    }
+    briefing = await generateBriefingScript({
+      apiKey,
+      articles,
+      dateStr: opts.date,
+      model: textModel,
+    });
+  }
+
+  console.log(`[rxpulse] Briefing title: "${briefing.title}" (${briefing.highlights.length} highlights)`);
+
+  if (opts.dryRun) {
+    console.log('\n--- DRY RUN SCRIPT PREVIEW ---\n');
+    console.log(briefing.script);
+    console.log('\n--- END PREVIEW ---\n');
+    return { dryRun: true, briefing, rssStats };
+  }
+
+  const episodesDir = path.join(opts.outDir, 'episodes');
+  const episodesJsonPath = path.join(opts.outDir, 'data', 'episodes.json');
+  const feedXmlPath = path.join(opts.outDir, 'feed.xml');
+
+  let audioMeta = null;
+  if (!opts.skipTts) {
+    let pcmBuffer;
+    let sampleRate = 24000;
+
+    if (opts.mock) {
+      pcmBuffer = createSyntheticTonePcm(sampleRate, 1.6);
+    } else {
+      const ttsResult = await synthesizeSpeechChunks({
+        apiKey,
+        script: briefing.script,
+        model: ttsModel,
+        voice: ttsVoice,
+      });
+      sampleRate = ttsResult.sampleRate;
+      pcmBuffer = concatPcmWithSilence(ttsResult.chunks, sampleRate, 0.35);
+    }
+
+    audioMeta = await encodeAudioFile({
+      pcmBuffer,
+      sampleRate,
+      outDir: episodesDir,
+      baseName: opts.date,
+    });
+    console.log(
+      `[rxpulse] Audio encoded: ${audioMeta.filename} (${audioMeta.mimeType}, ${audioMeta.sizeBytes} bytes, ${audioMeta.durationSeconds}s)`
+    );
+  } else {
+    console.log('[rxpulse] Skipping TTS audio synthesis (--skip-tts).');
+  }
+
+  const wordCount = briefing.script.split(/\s+/).filter(Boolean).length;
+  const newEpisode = {
+    id: opts.date,
+    date: opts.date,
+    publishedAt: new Date().toISOString(),
+    title: briefing.title,
+    summary: briefing.summary,
+    audioUrl: audioMeta ? `/episodes/${audioMeta.filename}` : null,
+    audioMimeType: audioMeta ? audioMeta.mimeType : null,
+    audioSizeBytes: audioMeta ? audioMeta.sizeBytes : 0,
+    durationSeconds: audioMeta ? audioMeta.durationSeconds : Math.round((wordCount / 150) * 60),
+    highlights: briefing.highlights,
+    script: briefing.script,
+    isDemo: false,
+  };
+
+  const existing = await loadEpisodes(episodesJsonPath);
+  const updatedEpisodes = upsertEpisode(existing.episodes, newEpisode, opts.maxEpisodes);
+  const manifestPayload = {
+    updatedAt: new Date().toISOString(),
+    siteUrl,
+    episodes: updatedEpisodes,
+  };
+
+  await saveEpisodes(episodesJsonPath, manifestPayload);
+  const removedAudio = await pruneOldAudioFiles(episodesDir, updatedEpisodes);
+  if (removedAudio.length > 0) {
+    console.log(`[rxpulse] Pruned old audio files: ${removedAudio.join(', ')}`);
+  }
+
+  const rssXml = generatePodcastRss({
+    episodes: updatedEpisodes,
+    siteUrl,
+  });
+  await fs.writeFile(feedXmlPath, rssXml, 'utf8');
+
+  console.log(`[rxpulse] Updated ${episodesJsonPath} (${updatedEpisodes.length} episode(s)) and ${feedXmlPath}`);
+  return { episode: newEpisode, episodesCount: updatedEpisodes.length, audioMeta };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  runGenerate().catch((err) => {
+    console.error(`[rxpulse] Error: ${err.message}`);
+    process.exitCode = 1;
+  });
+}
