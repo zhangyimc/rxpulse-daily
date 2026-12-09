@@ -1,17 +1,48 @@
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 
-const TEXT_MODEL_FALLBACKS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const TEXT_MODEL_FALLBACKS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-2.5-flash',
+];
 const TTS_MODEL_FALLBACKS = [
+  'gemini-3.8-flash-tts',
+  'gemini-3.8-flash-lite-tts',
+  'gemini-3.1-flash-tts-preview',
   'gemini-2.5-flash-preview-tts',
   'gemini-2.5-flash-tts',
-  'gemini-3.1-flash-tts-preview',
-  'gemini-3.8-flash-tts',
 ];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function buildModelCandidates(primaryModel, fallbacks) {
   return [...new Set([primaryModel, ...fallbacks].filter(Boolean))];
+}
+
+async function discoverModels({ apiKey, fetchImpl = fetch, kind = 'text' }) {
+  try {
+    const res = await fetchImpl(`${GEMINI_BASE_URL}/models?pageSize=100`, {
+      method: 'GET',
+      headers: { 'x-goog-api-key': apiKey },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const names = (data.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter(Boolean);
+
+    const filtered =
+      kind === 'tts'
+        ? names.filter((n) => /tts/i.test(n))
+        : names.filter((n) => /gemini-.*flash/i.test(n) && !/tts|image|audio|embedding|live/i.test(n));
+
+    return filtered.sort((a, b) => b.localeCompare(a));
+  } catch {
+    return [];
+  }
 }
 
 async function fetchWithRetry(url, options, { fetchImpl = fetch, maxRetries = 4, baseDelayMs = 2000 } = {}) {
@@ -24,7 +55,8 @@ async function fetchWithRetry(url, options, { fetchImpl = fetch, maxRetries = 4,
       }
 
       const errorText = await response.text().catch(() => '');
-      const retryable = response.status === 429 || response.status >= 500;
+      const isZeroQuota = response.status === 429 && /limit:\s*0/i.test(errorText);
+      const retryable = (response.status === 429 && !isZeroQuota) || response.status >= 500;
       if (!retryable || attempt === maxRetries) {
         const err = new Error(`Gemini API HTTP ${response.status}: ${errorText.slice(0, 400)}`);
         err.status = response.status;
@@ -60,7 +92,7 @@ export async function generateBriefingScript({
   apiKey,
   articles,
   dateStr,
-  model = 'gemini-2.5-flash',
+  model = 'gemini-3.5-flash-lite',
   fetchImpl = fetch,
 }) {
   if (!apiKey) {
@@ -134,6 +166,7 @@ Instructions:
   };
 
   const candidates = buildModelCandidates(model, TEXT_MODEL_FALLBACKS);
+  let discovered = false;
   let res;
   for (let idx = 0; idx < candidates.length; idx += 1) {
     const candidate = candidates[idx];
@@ -154,9 +187,23 @@ Instructions:
       );
       break;
     } catch (err) {
-      if (err.status === 404 && idx < candidates.length - 1) {
-        console.warn(`[gemini] Text model "${candidate}" returned 404, falling back to "${candidates[idx + 1]}".`);
-        continue;
+      if (err.status === 404 || err.status === 429) {
+        if (idx === candidates.length - 1 && !discovered) {
+          discovered = true;
+          const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'text' })).filter(
+            (m) => !candidates.includes(m)
+          );
+          if (extra.length > 0) {
+            console.warn(`[gemini] Discovered text candidate models: ${extra.join(', ')}`);
+            candidates.push(...extra);
+          }
+        }
+        if (idx < candidates.length - 1) {
+          console.warn(
+            `[gemini] Text model "${candidate}" returned ${err.status}, falling back to "${candidates[idx + 1]}".`
+          );
+          continue;
+        }
       }
       throw err;
     }
@@ -306,7 +353,7 @@ export function extractPcmFromInlineData(inlineData) {
 export async function synthesizeSpeechChunks({
   apiKey,
   script,
-  model = 'gemini-2.5-flash-preview-tts',
+  model = 'gemini-3.8-flash-tts',
   voice = 'Sulafat',
   fetchImpl = fetch,
   delayMs = 2000,
@@ -324,6 +371,7 @@ export async function synthesizeSpeechChunks({
   let sampleRate = 24000;
   const candidates = buildModelCandidates(model, TTS_MODEL_FALLBACKS);
   let activeModelIndex = 0;
+  let discovered = false;
 
   for (let i = 0; i < textChunks.length; i += 1) {
     if (i > 0 && delayMs > 0) {
@@ -370,12 +418,24 @@ export async function synthesizeSpeechChunks({
         );
         break;
       } catch (err) {
-        if (err.status === 404 && i === 0 && activeModelIndex < candidates.length - 1) {
-          console.warn(
-            `[gemini] TTS model "${candidate}" returned 404, falling back to "${candidates[activeModelIndex + 1]}".`
-          );
-          activeModelIndex += 1;
-          continue;
+        if ((err.status === 404 || err.status === 429) && i === 0) {
+          if (activeModelIndex === candidates.length - 1 && !discovered) {
+            discovered = true;
+            const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'tts' })).filter(
+              (m) => !candidates.includes(m)
+            );
+            if (extra.length > 0) {
+              console.warn(`[gemini] Discovered TTS candidate models: ${extra.join(', ')}`);
+              candidates.push(...extra);
+            }
+          }
+          if (activeModelIndex < candidates.length - 1) {
+            console.warn(
+              `[gemini] TTS model "${candidate}" returned ${err.status}, falling back to "${candidates[activeModelIndex + 1]}".`
+            );
+            activeModelIndex += 1;
+            continue;
+          }
         }
         throw err;
       }

@@ -244,15 +244,15 @@ test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404', async ()
   const result = await synthesizeSpeechChunks({
     apiKey: 'test-key',
     script: 'Hello listeners, welcome to RxPulse Daily.',
-    model: 'gemini-2.5-flash-preview-tts',
+    model: 'gemini-3.8-flash-tts',
     voice: 'Sulafat',
     fetchImpl: mockFetch,
     delayMs: 0,
   });
 
   assert.equal(calls.length, 2);
-  assert.ok(calls[0].includes('gemini-2.5-flash-preview-tts'));
-  assert.ok(calls[1].includes('gemini-2.5-flash-tts'));
+  assert.ok(calls[0].includes('gemini-3.8-flash-tts'));
+  assert.ok(calls[1].includes('gemini-3.8-flash-lite-tts'));
   assert.equal(result.sampleRate, 24000);
   assert.equal(result.chunks.length, 1);
   assert.deepEqual(result.chunks[0], samplePcm);

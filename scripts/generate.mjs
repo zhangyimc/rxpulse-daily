@@ -163,8 +163,8 @@ export async function runGenerate(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   const siteUrl = await resolveSiteUrl();
   const apiKey = process.env.GEMINI_API_KEY || '';
-  const textModel = process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash';
-  const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+  const textModel = process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite';
+  const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts';
   const ttsVoice = process.env.GEMINI_TTS_VOICE || 'Sulafat';
   const lookbackHours = Number.parseInt(process.env.LOOKBACK_HOURS || '48', 10) || 48;
 
