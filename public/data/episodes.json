@@ -1,56 +1,56 @@
 {
-  "updatedAt": "2026-12-09T11:00:00.000Z",
-  "siteUrl": "https://rxpulse-daily.web.app",
+  "updatedAt": "2026-12-09T23:18:41.559Z",
+  "siteUrl": "https://rxpulse-daily-123.web.app",
   "episodes": [
     {
       "id": "2026-12-09",
       "date": "2026-12-09",
-      "publishedAt": "2026-12-09T11:00:00.000Z",
-      "title": "Demo Briefing: Multimodal Drug Discovery, Clinical Trial AI & FDA Monitoring",
-      "summary": "A sample RxPulse Daily broadcast highlighting how foundation models are compressing small-molecule lead optimization, enriching oncology clinical trials, and streamlining hospital documentation.",
-      "audioUrl": null,
-      "audioMimeType": null,
-      "audioSizeBytes": 0,
-      "durationSeconds": 245,
-      "isDemo": true,
+      "publishedAt": "2026-12-09T23:18:41.559Z",
+      "title": "RxPulse Daily: AI's Hospital Impact and Massive Pharma Investments",
+      "summary": "Today we examine major milestones in clinical AI diagnostics and pharma financing, including a massive valuation for startup Valkai, new clinical validation for surgical cancer detection, and regulatory debates in Washington. We also look at workforce disruptions as hospitals experiment with outsourced artificial intelligence.",
+      "audioUrl": "/episodes/2026-12-09.mp3",
+      "audioMimeType": "audio/mpeg",
+      "audioSizeBytes": 1919276,
+      "durationSeconds": 240,
       "highlights": [
         {
-          "title": "Foundation Models Accelerate Small-Molecule Lead Optimization Across Oncology Pipelines",
-          "source": "Fierce Biotech",
-          "url": "https://www.fiercebiotech.com/",
+          "title": "AI drug discovery startup Valkai hits $1.5B valuation",
+          "source": "TechCrunch",
+          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc3hROTVKbkhSVUlweVhWMVBWMXRoT01tb2NaN1FkRm9KT2dXU3hXMTk4RVpITFpJQ0FnT3N5UEVQSS02TkUtcGJSSkkwOUdjaE5LOVZjTmZOVS1RNFozeDhBcDhuck9VQUhQVllKRWRQOEE2enZsR2dXX01ETmc1R1dzY3IzMDlaVWtBX1Uwb09nQWJ1VjdJQzI3aE1HV0gxNjh3V2hlSUxBdm1BbmJOanFFVXo4ZlY0dWdoMUJOMTVHQQ?oc=5",
           "category": "Drug Discovery",
-          "takeaway": "Closed-loop generative chemistry paired with automated assay validation is trimming months off preclinical candidate selection."
+          "takeaway": "Valkai secured major backing from prominent venture firms like Sequoia, Index, and a16z, pushing its valuation to 1.5 billion dollars as it deploys AI agents deeper into drug development."
         },
         {
-          "title": "FDA Clarifies Post-Market Drift Benchmarks for Adaptive Clinical Decision Support AI",
-          "source": "STAT News",
-          "url": "https://www.statnews.com/",
-          "category": "Regulatory & FDA",
-          "takeaway": "Predetermined change control plans give developers a clearer compliance path for continuous model updates in hospitals."
+          "title": "AI spots cancer in tissue frozen during surgery in hospital tests",
+          "source": "Medical Xpress",
+          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQYWtMWlNVTU10ckdlUlJPZ0E5VGFGMkxFWkt0WmF6dFBqbkFHYVZzVDVVNUUxNDRRNjlYY3pId1R0aEx1djFrQmc3Vy1JeWJNNmZTbk1QRVI0TUh3YWhaeXJIS05qVE01UnQwckhtTlhwNDBPaUw4TDktblJMTXctaA?oc=5",
+          "category": "Diagnostics",
+          "takeaway": "Recent hospital trials show that artificial intelligence can accurately identify cancer in tissue samples frozen during active operations, promising faster intraoperative decision-making."
         },
         {
-          "title": "Digital Pathology Foundation Embeddings Improve Phase II Biomarker Stratification",
-          "source": "npj Digital Medicine",
-          "url": "https://www.nature.com/npjdigitalmed/",
-          "category": "Clinical AI",
-          "takeaway": "Combining routine H&E slide embeddings with genomic markers helps sponsors enrich responsive patient cohorts."
-        },
-        {
-          "title": "Health Systems Expand Ambient AI Scribes After Measuring Drops in After-Hours Charting",
-          "source": "Fierce Healthcare",
-          "url": "https://www.fiercehealthcare.com/",
+          "title": "Bronx Hospital Laid Off 12 Nurses to Replace Them With Outsourced AI Program",
+          "source": "Truthout",
+          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOSjd6ZUdkTWthRFRHQWhwemg5eHQyb2lfS0IyQkZUMXEwUWNMdEY1NDFKTzRmU0tZdllXWDh3YThRNVVHNHhBS3F1ckxOd2JNVHplM05ScDhlWmNac3l3eWlCeXhRTEZQdzNxeV9ZQ1VRM2U4b2JLYTZPdWlGMjNnR25JY3BLQnkycU5id2J3SmNrLWFQS3lNVVB1V0VHcWd4WURUTGtTaGx2UWM?oc=5",
           "category": "Health Systems",
-          "takeaway": "Clinician-in-the-loop drafting tools are moving from pilot wards to enterprise-wide outpatient deployments."
+          "takeaway": "A Bronx hospital sparked severe concern by laying off 12 nurses and replacing them with an outsourced artificial intelligence program, underscoring growing labor tensions in clinical environments."
         },
         {
-          "title": "Large-Scale Protein-Ligand Benchmarks Expose Generalization Gaps on Novel Targets",
-          "source": "Nature Biotechnology",
-          "url": "https://www.nature.com/nbt/",
-          "category": "Biotech Research",
-          "takeaway": "New out-of-distribution evaluations are pushing structural biology models toward stronger physics-grounded generalization."
+          "title": "White House, FDA, and state officials wrestle with puzzle of health AI oversight",
+          "source": "STAT",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQNTF5dnNvRldaWjZFVEhLMC03c2xxT25MSl8zcmotZFZQQVVZTTFITmRPMWpXbHlXSjBodEE0Qm1PMWc2LXQ4LTNnWWVXVFZ1VmFZRDdKTlpsVHJDbnRZWHB5LUVURERnbFM1MWdJT3EtUUR6bkQ5cE4xakZDOVR0dnlHcjJsb20xbjRxLU9sZm5pUnUtWDFORDJQSVhnM2hnQi1Z?oc=5",
+          "category": "Regulatory & FDA",
+          "takeaway": "Federal and state leaders met to address deep regulatory confusion over who holds jurisdiction for autonomous AI healthcare tools, leaving immediate solutions unresolved."
+        },
+        {
+          "title": "Amatica Health Raises $3.7 Million Seed Funding for Long COVID Diagnostics",
+          "source": "Pulse 2.0",
+          "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxObWFJTTlxVnlVeERaVmFQOHZzb2xMYTBSZ0ducG5ZN2ZDX29BZ2ljZko1dmtaN1JoMkpIdEI4SF9tNVRjRmN2clNoR1YzQS03c1Bjb1lZak1Ob3JVVjFWSkhxVlFOZGt2MWYxUGc3R09Sam01MlF0TTE5VFcwUUJhVWFqdnhIeXdvQkJGMkRKbnM0YnFTOURMbWprRHhTSjFnUklwWTdVc3hYQ2JiN3U3TTVnb0RZS3BQVjdCU25tYldNMjRnamNodkFtLVU3XzliOEF4dWFoQU1DaGhsSTN0QWZKdHJ2Zw?oc=5",
+          "category": "Diagnostics",
+          "takeaway": "Amatica Health secured 3.7 million dollars in seed financing to advance AI-powered diagnostics and treatment predictions tailored for complex conditions like Long COVID and ME/CFS."
         }
       ],
-      "script": "Good morning, and welcome to RxPulse Daily for December 9, 2026. I am your host, bringing you your daily briefing on artificial intelligence across pharmaceuticals, clinical research, and healthcare delivery.\n\nOur lead story today focuses on early-stage drug discovery, where biopharma R&D teams are increasingly pairing molecular foundation models with automated medicinal chemistry loops. Instead of running separate virtual screens and slow sequential synthesis cycles, teams are co-optimizing potency, selectivity, and metabolic stability in tight digital-to-wet-lab iterations. For pharma leaders, the real payoff is not just generating novel molecules, but reaching IND-enabling milestones with fewer dead-end compounds.\n\nTurning to regulatory policy, the FDA has detailed clearer expectations for adaptive clinical decision support tools deployed inside hospital networks. The guidance centers on continuous post-market monitoring for model drift across diverse patient demographics, alongside predetermined change control plans. That framework gives health systems and medical AI vendors a practical blueprint for updating models safely without triggering full re-submissions for routine recalibrations.\n\nIn clinical development, new findings published in npj Digital Medicine highlight how multimodal digital pathology models can improve patient stratification in oncology trials. By combining routine histology slide embeddings with targeted genomic panels, researchers identified responder subgroups more reliably than single-modality baselines. That kind of biomarker enrichment helps sponsors design leaner, better-powered Phase II and Phase III studies.\n\nMeanwhile, on the hospital operations side, several major health systems reported expanding ambient clinical documentation tools across outpatient clinics. Early operational evaluations show meaningful reductions in after-hours electronic health record charting, while keeping physicians directly responsible for reviewing and signing every clinical note.\n\nFinally, a benchmarking study in Nature Biotechnology serves as an important reality check for computational structural biology. When tested on truly unseen protein families outside training distributions, co-folding models showed wider accuracy gaps than on standard benchmarks, underscoring why experimental validation remains indispensable.\n\nThat wraps up today's demo edition of RxPulse Daily. Explore the linked source cards on your screen, and configure your free Gemini API key to generate live daily audio broadcasts automatically. Have a great morning."
+      "script": "Good morning and welcome to RxPulse Daily for Tuesday, December 9, 2026. I'm your host, and today we're tracking how artificial intelligence is reshaping everything from venture-backed drug discovery to hospital wards and regulatory offices. Let's dive right in. We begin in the biotech sector, where AI drug discovery startup Valkai has hit a major milestone, securing a 1.5 billion dollar valuation following substantial checks from high-profile investors including Sequoia, Index, and a16z. Reports indicate the company is rapidly scaling up efforts to put specialized AI agents directly inside pharmaceutical development workflows. It is a striking sign that venture capital remains bullish on agentic systems moving past simple molecule generation into complex operational steps in drug pipelines. Meanwhile, Big Pharma's embrace of technology continues to expand, with Johnson and Johnson reporting that 122,000 employees utilized internal AI tools last month alone. But adoption isn't happening everywhere at the same speed. Industry analysts note that while corporate offices and discovery labs race ahead, traditional manufacturing and Good Manufacturing Practice floors remain cautious holdouts. In clinical diagnostics, however, recent hospital tests are delivering remarkable results. Researchers report that a new artificial intelligence tool successfully spotted cancer in tissue samples frozen during active surgery. Because frozen section analysis is critical for guiding real-time surgical margins, this capability could significantly accelerate intraoperative decision-making and patient care. At the same time, specialized diagnostics are drawing fresh capital. Amatica Health announced it has raised 3.7 million dollars in seed funding to develop AI-powered diagnostic and treatment prediction tools specifically designed for complex, hard-to-track conditions like Long COVID and myalgic encephalomyelitis, also known as chronic fatigue syndrome. But the integration of clinical AI is also bringing intense human and policy friction. In New York, Truthout reported that a Bronx hospital laid off 12 nurses to replace them with an outsourced artificial intelligence program. The move has ignited immediate backlash and raised urgent questions about labor displacement and the limits of automating bedside care. This tension is mirrored in regulatory halls. Officials from the White House, the Food and Drug Administration, and various state agencies gathered to wrestle with what they describe as a puzzle of health AI oversight. During discussions, regulators acknowledged widespread confusion over who actually holds the authority to oversee autonomous medical AI tools, though they offered no immediate legislative fixes. As hospitals increasingly adopt bedside AI scribes, agentic systems for market access, and automated patient monitoring, the need for clear safety and privacy guardrails has never been more pressing. That is all for today's briefing on the intersection of artificial intelligence and medicine. Thank you for tuning in to RxPulse Daily. Make sure to subscribe, and we will be right back here tomorrow morning with more insights.",
+      "isDemo": false
     }
   ]
 }

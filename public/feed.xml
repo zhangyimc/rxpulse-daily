@@ -2,16 +2,27 @@
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>RxPulse Daily — AI in Pharma &amp; Medicine</title>
-    <link>https://rxpulse-daily.web.app</link>
-    <atom:link href="https://rxpulse-daily.web.app/feed.xml" rel="self" type="application/rss+xml" />
+    <link>https://rxpulse-daily-123.web.app</link>
+    <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 09 Dec 2026 11:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 23:18:41 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
-    <itunes:image href="https://rxpulse-daily.web.app/icons/icon.svg" />
+    <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>RxPulse Daily: AI&apos;s Hospital Impact and Massive Pharma Investments</title>
+      <description>Today we examine major milestones in clinical AI diagnostics and pharma financing, including a massive valuation for startup Valkai, new clinical validation for surgical cancer detection, and regulatory debates in Washington. We also look at workforce disruptions as hospitals experiment with outsourced artificial intelligence.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-09</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-09</guid>
+      <pubDate>Wed, 09 Dec 2026 23:18:41 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-09.mp3" length="1919276" type="audio/mpeg" />
+      <itunes:duration>04:00</itunes:duration>
+      <itunes:summary>Today we examine major milestones in clinical AI diagnostics and pharma financing, including a massive valuation for startup Valkai, new clinical validation for surgical cancer detection, and regulatory debates in Washington. We also look at workforce disruptions as hospitals experiment with outsourced artificial intelligence.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
   </channel>
 </rss>
