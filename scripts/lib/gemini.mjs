@@ -378,12 +378,11 @@ export async function synthesizeSpeechChunks({
       await sleep(delayMs);
     }
 
-    const promptText = `Read this morning podcast segment aloud in a warm, natural, conversational NPR-style human host voice with unhurried pacing, natural breath pauses, and subtle vocal inflection:\n\n${textChunks[i]}`;
     const body = {
       contents: [
         {
           role: 'user',
-          parts: [{ text: promptText }],
+          parts: [{ text: textChunks[i] }],
         },
       ],
       generationConfig: {
