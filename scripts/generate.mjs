@@ -262,6 +262,11 @@ export async function runGenerate(argv = process.argv.slice(2)) {
         continue;
       }
 
+      if (revoicedIds.length > 0 && !opts.mock) {
+        console.log('[rxpulse] Waiting 22s between episodes to stay within Gemini TTS 3-RPM free tier...');
+        await new Promise((resolve) => setTimeout(resolve, 22000));
+      }
+
       const baseName = nextAudioBaseName(ep.date || targetDate, ep.audioUrl);
       console.log(`[rxpulse] Re-synthesizing clean audio for ${targetDate} -> ${baseName}`);
       const audioMeta = await synthesizeAndEncodeAudio({
