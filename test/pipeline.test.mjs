@@ -23,6 +23,7 @@ import {
 import { generatePodcastRss } from '../scripts/lib/podcast-rss.mjs';
 import { dedupeArticles, isAiPharmaRelevant, parseFeedXml } from '../scripts/lib/rss.mjs';
 import { pruneOldAudioFiles, upsertEpisode } from '../scripts/lib/storage.mjs';
+import { shouldSkipExistingEpisode } from '../scripts/generate.mjs';
 import { createPreviewServer } from '../scripts/preview.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -256,6 +257,18 @@ test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404', async ()
   assert.equal(result.sampleRate, 24000);
   assert.equal(result.chunks.length, 1);
   assert.deepEqual(result.chunks[0], samplePcm);
+});
+
+test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () => {
+  const realEp = { id: '2026-12-10', isDemo: false, audioUrl: '/episodes/2026-12-10.mp3' };
+  const demoEp = { id: '2026-12-10', isDemo: true, audioUrl: '/episodes/2026-12-10.mp3' };
+  const textOnlyEp = { id: '2026-12-10', isDemo: false, audioUrl: null };
+
+  assert.equal(shouldSkipExistingEpisode([realEp], '2026-12-10')?.id, '2026-12-10');
+  assert.equal(shouldSkipExistingEpisode([realEp], '2026-12-10', { force: true }), null);
+  assert.equal(shouldSkipExistingEpisode([demoEp], '2026-12-10'), null);
+  assert.equal(shouldSkipExistingEpisode([textOnlyEp], '2026-12-10', { skipTts: false }), null);
+  assert.equal(shouldSkipExistingEpisode([textOnlyEp], '2026-12-10', { skipTts: true })?.id, '2026-12-10');
 });
 
 async function dispatchHttp(server, reqPath, headers = {}) {
