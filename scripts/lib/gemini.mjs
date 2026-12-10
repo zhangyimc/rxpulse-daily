@@ -84,6 +84,27 @@ async function fetchWithRetry(url, options, { fetchImpl = fetch, maxRetries = 4,
 }
 
 /**
+ * Format an ISO YYYY-MM-DD string into an unambiguous weekday + full date.
+ * Uses UTC noon to avoid timezone boundary rollover.
+ * @param {string} dateStr
+ * @returns {string}
+ */
+export function formatBroadcastDate(dateStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) {
+    return String(dateStr || '');
+  }
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
+/**
  * Generate a structured daily briefing JSON + radio script from RSS articles.
  * @param {object} params
  * @returns {Promise<{ title: string, summary: string, highlights: Array<object>, script: string }>}
@@ -109,9 +130,11 @@ export async function generateBriefingScript({
     )
     .join('\n\n');
 
+  const formattedDate = formatBroadcastDate(dateStr);
+
   const prompt = `You are the host and senior medical technology editor of "RxPulse Daily", an English-language morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine.
 
-Date of broadcast: ${dateStr}
+Date of broadcast: ${formattedDate} (ISO: ${dateStr})
 
 Below are today's candidate news stories gathered from public feeds:
 ${formattedArticles}
@@ -123,7 +146,7 @@ Instructions:
    - "summary": 2 to 3 concise sentences summarizing the day's overarching theme.
    - "highlights": Array of 4 to 6 objects, each copying the exact "url" and "source" from the candidate list, with a clean "title", concise "category" (e.g., "Drug Discovery", "Clinical AI", "Regulatory & FDA", "Diagnostics", "Health Systems"), and a 1-2 sentence "takeaway" explaining why it matters.
    - "script": A complete single-host radio briefing script of roughly 550 to 750 words (about 3.5 to 4.5 minutes spoken):
-     * Start with a warm, crisp morning greeting naming RxPulse Daily and the date (${dateStr}).
+     * Start with a warm, crisp morning greeting naming RxPulse Daily and the exact date (${formattedDate}) — use that exact day of the week and date.
      * Write in natural spoken American English — like a seasoned NPR "Up First" or "Morning Edition" host talking directly to one listener. Use natural contractions ("we're", "it's", "that's", "here's"), varied sentence lengths, and conversational transitions ("Turning to...", "What makes this interesting is...", "Meanwhile..."), avoiding stiff press-release phrasing.
      * Cover each selected highlight with clear narrative flow and plain-English "why it matters" insights.
      * End with a clean, warm sign-off inviting listeners back tomorrow.
