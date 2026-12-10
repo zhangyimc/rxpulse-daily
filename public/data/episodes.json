@@ -1,7 +1,57 @@
 {
-  "updatedAt": "2026-12-09T23:18:41.559Z",
+  "updatedAt": "2026-12-10T13:50:52.532Z",
   "siteUrl": "https://rxpulse-daily-123.web.app",
   "episodes": [
+    {
+      "id": "2026-12-10",
+      "date": "2026-12-10",
+      "publishedAt": "2026-12-10T13:50:52.329Z",
+      "title": "RxPulse Daily: AI Prior Authorization and Drug Discovery Milestones",
+      "summary": "Today's briefing highlights major developments in healthcare administration AI pilots, high-stakes funding rounds in drug discovery, and breakthrough automation in fertility treatments. We also examine new regulatory frameworks for clinical AI deployment.",
+      "audioUrl": "/episodes/2026-12-10.mp3",
+      "audioMimeType": "audio/mpeg",
+      "audioSizeBytes": 1632812,
+      "durationSeconds": 204,
+      "highlights": [
+        {
+          "title": "Humana and Ochsner Launch AI Pilot for Prior Authorisation",
+          "source": "Healthcare Digital",
+          "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOd3JnaEJGVm13bnlQcFZUYWpOMHRpblMwSmc2UUVmSG04YU10VTFOUlBVM0laRkhaVlpaSEdaMGFqLWVKTEFTWHdnNklwWllzZ201SHNTWlAycGV3R185ZEtKSjRFcC1IYVMxdXNvS3Y3S3FtR1VGdVROT1c5bmRBTzJzU3NBa3FhMVBGWGczNzF0LS1MWXhyREZR?oc=5",
+          "category": "Clinical AI",
+          "takeaway": "Humana and Ochsner are deploying artificial intelligence to streamline prior authorization workflows, tackling one of the most persistent administrative bottlenecks in healthcare."
+        },
+        {
+          "title": "Exclusive: Tacit Labs lands $48 million Series A, led by a16z and Sequoia",
+          "source": "Fortune",
+          "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOX2t5Ny0ySTdkU2RBNWl0NmNfYXBlZF8wNUt0SWpUUl9BR2IwU2xpRlh2LWtQRENVcUdSODBwbzBHZ0hrb1NBOVlieUhLVlQtWnZ2VGFCemZUVHp2Z19tZUtGa2ZHdXFZanlyZG92MlFjU0J6RWNYVGNFeVktYjh6LXYtLUxtWVh4MjV6cno4Z1I5MTVvSFozc2x5NlJueGNDcXVnRQ?oc=5",
+          "category": "Drug Discovery",
+          "takeaway": "Tacit Labs secured a massive forty-eight million dollar Series A funding round backed by prominent venture firms to accelerate its artificial intelligence-driven drug discovery platform."
+        },
+        {
+          "title": "How AI could reshape IVF treatments",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/2026/12/10/health-news-how-ai-could-reshape-ivf-treatments/?utm_campaign=rss",
+          "category": "Diagnostics",
+          "takeaway": "An automated system named BAIBYS successfully combined artificial intelligence and robotics to independently select viable sperm for IVF injections for the first time."
+        },
+        {
+          "title": "Purple Biotech Reports AI-Guided Redesign Improved IM1305 Expression Titer and Purity",
+          "source": "Quiver Quantitative",
+          "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPM3NMNEx5TTBveGNyTEphdHVISUx3UU55YWFKSmd3eHFTTzRtX0VvLU1TWjV1VzM5ZmI5OHBVa1lTTDVNQzlndU50WHk0OWRrQnZoMHYyMWdTakhlS0FjNHZJZmNmbk1Qelg1V0hFTzV1RW42Zzl3cHpEOVJuSzhjaWtFWTMyUExCQkVPNUJWWlR2VjFPdVh0X1Q2TWpsZTcyWC1Yalg5MmozNkVrbldTZVpIMGoxdTQ1VW01SkJB?oc=5",
+          "category": "Drug Discovery",
+          "takeaway": "Purple Biotech utilized artificial intelligence-guided design to significantly improve the expression titer and purity of its CAPTN-3 capped tri-specific antibody IM1305."
+        },
+        {
+          "title": "Understanding medical AI by point of entry into care",
+          "source": "npj Digital Medicine",
+          "url": "https://www.nature.com/articles/s41746-026-03480-x",
+          "category": "Medical AI Research",
+          "takeaway": "Researchers in npj Digital Medicine propose a new point-of-entry framework to classify medical AI tools by output recipient and pathway effect, enhancing auditability and governance."
+        }
+      ],
+      "script": "Good morning and welcome to RxPulse Daily for Wednesday, December tenth, twenty twenty-six. I am your host, and today we are breaking down the biggest developments where artificial intelligence intersects with pharmaceuticals, biotech, clinical medicine, and healthcare operations. Let's dive right in. We start today with administrative relief in hospital systems and insurance operations. Humana and Ochsner have officially launched a new artificial intelligence pilot aimed directly at streamlining prior authorization. As any clinician or administrator knows, prior auth is notoriously time-consuming and often delays patient care. By introducing AI into this workflow, the initiative hopes to cut down friction and speed up approvals. This aligns with broader industry trends, as evidenced by Ascertain securing twenty-four million dollars to scale agentic AI for healthcare administrative tasks, and rising demand for automated coding to handle growing insurance claim volumes. Turning over to drug discovery and biotech innovation, venture capital continues to pour into computational biology. Tacit Labs has landed forty-eight million dollars in a Series A funding round led by a16z and Sequoia to supercharge its AI drug discovery platform. Meanwhile, Purple Biotech is reporting tangible wins from the bench. The company used AI-guided design to successfully improve both the expression titer and purity of its CAPTN-3 capped tri-specific antibody, IM1305, highlighting how computational tools are directly optimizing complex biologic manufacturability. In clinical medicine and reproductive technology, a fascinating milestone unfolded in fertility treatments. According to reporting from STAT News, an automated system called BAIBYS, which combines artificial intelligence with robotics, has independently selected the right sperm to inject into eggs during IVF for the very first time. It is a striking glimpse into how automation and AI are beginning to touch delicate, precision-driven clinical procedures. Finally, looking at medical AI governance and oversight, a new study published today in npj Digital Medicine addresses how artificial intelligence enters the continuum of care. Because AI tools now embed themselves through patient-facing apps, administrative channels, and clinical documentation, researchers have proposed a point-of-entry framework. This approach classifies deployed AI functions based on who receives the output and how it affects the care pathway, aiming to establish more context-specific, auditable governance before these tools scale across health systems. That is all for today's briefing on RxPulse Daily. Thank you for listening, and be sure to tune in tomorrow morning for more insights into the tech transforming modern medicine.",
+      "isDemo": false
+    },
     {
       "id": "2026-12-09",
       "date": "2026-12-09",

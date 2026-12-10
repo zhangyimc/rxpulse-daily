@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 09 Dec 2026 23:18:41 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 13:50:52 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>RxPulse Daily: AI Prior Authorization and Drug Discovery Milestones</title>
+      <description>Today&apos;s briefing highlights major developments in healthcare administration AI pilots, high-stakes funding rounds in drug discovery, and breakthrough automation in fertility treatments. We also examine new regulatory frameworks for clinical AI deployment.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-10</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-10</guid>
+      <pubDate>Thu, 10 Dec 2026 13:50:52 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-10.mp3" length="1632812" type="audio/mpeg" />
+      <itunes:duration>03:24</itunes:duration>
+      <itunes:summary>Today&apos;s briefing highlights major developments in healthcare administration AI pilots, high-stakes funding rounds in drug discovery, and breakthrough automation in fertility treatments. We also examine new regulatory frameworks for clinical AI deployment.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>RxPulse Daily: AI&apos;s Hospital Impact and Massive Pharma Investments</title>
       <description>Today we examine major milestones in clinical AI diagnostics and pharma financing, including a massive valuation for startup Valkai, new clinical validation for surgical cancer detection, and regulatory debates in Washington. We also look at workforce disruptions as hospitals experiment with outsourced artificial intelligence.</description>
