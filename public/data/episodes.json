@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T15:18:28.544Z",
+  "updatedAt": "2026-12-10T15:46:57.992Z",
   "siteUrl": "https://rxpulse-daily-123.web.app",
   "episodes": [
     {
@@ -8,10 +8,10 @@
       "publishedAt": "2026-12-10T13:50:52.329Z",
       "title": "RxPulse Daily: AI Prior Authorization and Drug Discovery Milestones",
       "summary": "Today's briefing highlights major developments in healthcare administration AI pilots, high-stakes funding rounds in drug discovery, and breakthrough automation in fertility treatments. We also examine new regulatory frameworks for clinical AI deployment.",
-      "audioUrl": "/episodes/2026-12-10-v2.mp3",
+      "audioUrl": "/episodes/2026-12-10-v3.mp3",
       "audioMimeType": "audio/mpeg",
-      "audioSizeBytes": 1421996,
-      "durationSeconds": 178,
+      "audioSizeBytes": 1418732,
+      "durationSeconds": 177,
       "highlights": [
         {
           "title": "Humana and Ochsner Launch AI Pilot for Prior Authorisation",
@@ -58,10 +58,10 @@
       "publishedAt": "2026-12-09T23:18:41.559Z",
       "title": "RxPulse Daily: AI's Hospital Impact and Massive Pharma Investments",
       "summary": "Today we examine major milestones in clinical AI diagnostics and pharma financing, including a massive valuation for startup Valkai, new clinical validation for surgical cancer detection, and regulatory debates in Washington. We also look at workforce disruptions as hospitals experiment with outsourced artificial intelligence.",
-      "audioUrl": "/episodes/2026-12-09-v2.mp3",
+      "audioUrl": "/episodes/2026-12-09-v3.mp3",
       "audioMimeType": "audio/mpeg",
-      "audioSizeBytes": 1516460,
-      "durationSeconds": 189,
+      "audioSizeBytes": 1548140,
+      "durationSeconds": 193,
       "highlights": [
         {
           "title": "AI drug discovery startup Valkai hits $1.5B valuation",
