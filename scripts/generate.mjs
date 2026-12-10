@@ -41,6 +41,7 @@ function parseArgs(argv) {
     date: new Date().toISOString().slice(0, 10),
     dryRun: false,
     skipTts: false,
+    force: false,
     mock: false,
     outDir: path.join(PROJECT_ROOT, 'public'),
     maxEpisodes: Number.parseInt(process.env.MAX_EPISODES || '30', 10) || 30,
@@ -49,6 +50,7 @@ function parseArgs(argv) {
   for (const arg of argv) {
     if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--skip-tts') opts.skipTts = true;
+    else if (arg === '--force') opts.force = true;
     else if (arg === '--mock') opts.mock = true;
     else if (arg.startsWith('--date=')) opts.date = arg.slice('--date='.length);
     else if (arg.startsWith('--out-dir=')) {
@@ -60,6 +62,25 @@ function parseArgs(argv) {
   }
 
   return opts;
+}
+
+/**
+ * Determine whether an episode for `dateStr` already exists and regeneration should be skipped.
+ * @param {Array<object>} episodes
+ * @param {string} dateStr
+ * @param {{ force?: boolean, skipTts?: boolean }} [options]
+ * @returns {object|null}
+ */
+export function shouldSkipExistingEpisode(
+  episodes,
+  dateStr,
+  { force = false, skipTts = false } = {}
+) {
+  if (force || !Array.isArray(episodes)) return null;
+  const match = episodes.find(
+    (ep) => ep && ep.id === dateStr && !ep.isDemo && (skipTts || Boolean(ep.audioUrl))
+  );
+  return match || null;
 }
 
 async function resolveSiteUrl() {
@@ -172,6 +193,24 @@ export async function runGenerate(argv = process.argv.slice(2)) {
   if (opts.mock) console.log('[rxpulse] Running in --mock offline mode.');
   if (opts.dryRun) console.log('[rxpulse] Running in --dry-run mode (no files will be written).');
 
+  const episodesDir = path.join(opts.outDir, 'episodes');
+  const episodesJsonPath = path.join(opts.outDir, 'data', 'episodes.json');
+  const feedXmlPath = path.join(opts.outDir, 'feed.xml');
+
+  if (!opts.dryRun && !opts.mock) {
+    const existingEarly = await loadEpisodes(episodesJsonPath);
+    const alreadyExists = shouldSkipExistingEpisode(existingEarly.episodes, opts.date, {
+      force: opts.force,
+      skipTts: opts.skipTts,
+    });
+    if (alreadyExists) {
+      console.log(
+        `[rxpulse] Episode ${opts.date} already exists (${alreadyExists.audioUrl || 'text-only'}); skipping regeneration (pass --force to overwrite).`
+      );
+      return { skipped: true, episode: alreadyExists };
+    }
+  }
+
   let articles;
   let rssStats;
   if (opts.mock) {
@@ -215,10 +254,6 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     console.log('\n--- END PREVIEW ---\n');
     return { dryRun: true, briefing, rssStats };
   }
-
-  const episodesDir = path.join(opts.outDir, 'episodes');
-  const episodesJsonPath = path.join(opts.outDir, 'data', 'episodes.json');
-  const feedXmlPath = path.join(opts.outDir, 'feed.xml');
 
   let audioMeta = null;
   if (!opts.skipTts) {
