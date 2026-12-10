@@ -2,7 +2,8 @@ name: Daily RxPulse Briefing
 
 on:
   schedule:
-    - cron: '0 11 * * *' # 06:00 EST / 07:00 EDT daily
+    - cron: '17 10 * * *' # 05:17 EST / 06:17 EDT primary daily run (off-peak minute)
+    - cron: '37 11 * * *' # 06:37 EST / 07:37 EDT automatic backup check (skips if already published)
   workflow_dispatch:
     inputs:
       skip_tts:
@@ -11,6 +12,10 @@ on:
         default: false
       deploy_only:
         description: "Deploy static site to Firebase Hosting without regenerating today's broadcast"
+        type: boolean
+        default: false
+      force:
+        description: "Regenerate today's broadcast even if it already exists"
         type: boolean
         default: false
 
@@ -30,7 +35,7 @@ jobs:
           node-version: '22'
 
       - name: Ensure ffmpeg is installed
-        if: ${{ inputs.deploy_only != true }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy_only != true }}
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update
@@ -38,7 +43,7 @@ jobs:
           fi
 
       - name: Generate daily AI pharma & medicine briefing
-        if: ${{ inputs.deploy_only != true }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy_only != true }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SITE_URL: ${{ vars.SITE_URL || format('https://{0}.web.app', vars.FIREBASE_PROJECT_ID) }}
@@ -48,12 +53,16 @@ jobs:
         run: |
           ARGS=""
           if [ "${{ inputs.skip_tts }}" = "true" ]; then
-            ARGS="--skip-tts"
+            ARGS="$ARGS --skip-tts"
+          fi
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
           fi
           node scripts/generate.mjs $ARGS
 
       - name: Commit updated briefing assets
-        if: ${{ inputs.deploy_only != true }}
+        id: commit
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy_only != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -61,11 +70,14 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore(briefing): update daily RxPulse broadcast"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "No briefing changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Deploy to Firebase Hosting (Spark free tier)
+        if: ${{ github.event_name == 'workflow_dispatch' || steps.commit.outputs.changed == 'true' }}
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
