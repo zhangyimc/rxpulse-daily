@@ -9,6 +9,10 @@ on:
         description: 'Skip Gemini TTS audio synthesis (text briefing only)'
         type: boolean
         default: false
+      deploy_only:
+        description: "Deploy static site to Firebase Hosting without regenerating today's broadcast"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +30,7 @@ jobs:
           node-version: '22'
 
       - name: Ensure ffmpeg is installed
+        if: ${{ inputs.deploy_only != true }}
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update
@@ -33,6 +38,7 @@ jobs:
           fi
 
       - name: Generate daily AI pharma & medicine briefing
+        if: ${{ inputs.deploy_only != true }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SITE_URL: ${{ vars.SITE_URL || format('https://{0}.web.app', vars.FIREBASE_PROJECT_ID) }}
@@ -47,6 +53,7 @@ jobs:
           node scripts/generate.mjs $ARGS
 
       - name: Commit updated briefing assets
+        if: ${{ inputs.deploy_only != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
