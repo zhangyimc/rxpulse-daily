@@ -17,6 +17,7 @@ import {
 } from '../scripts/lib/audio.mjs';
 import {
   extractPcmFromInlineData,
+  formatBroadcastDate,
   splitScriptForTts,
   synthesizeSpeechChunks,
 } from '../scripts/lib/gemini.mjs';
@@ -263,6 +264,9 @@ test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404 and sends 
 });
 
 test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () => {
+  assert.equal(formatBroadcastDate('2026-12-09'), 'Wednesday, December 9, 2026');
+  assert.equal(formatBroadcastDate('2026-12-10'), 'Thursday, December 10, 2026');
+
   const realEp = { id: '2026-12-10', isDemo: false, audioUrl: '/episodes/2026-12-10.mp3' };
   const demoEp = { id: '2026-12-10', isDemo: true, audioUrl: '/episodes/2026-12-10.mp3' };
   const textOnlyEp = { id: '2026-12-10', isDemo: false, audioUrl: null };
