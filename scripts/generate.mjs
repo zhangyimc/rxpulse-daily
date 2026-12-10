@@ -43,6 +43,7 @@ function parseArgs(argv) {
     skipTts: false,
     force: false,
     mock: false,
+    revoiceDates: [],
     outDir: path.join(PROJECT_ROOT, 'public'),
     maxEpisodes: Number.parseInt(process.env.MAX_EPISODES || '30', 10) || 30,
   };
@@ -53,7 +54,13 @@ function parseArgs(argv) {
     else if (arg === '--force') opts.force = true;
     else if (arg === '--mock') opts.mock = true;
     else if (arg.startsWith('--date=')) opts.date = arg.slice('--date='.length);
-    else if (arg.startsWith('--out-dir=')) {
+    else if (arg.startsWith('--revoice-dates=')) {
+      opts.revoiceDates = arg
+        .slice('--revoice-dates='.length)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    } else if (arg.startsWith('--out-dir=')) {
       opts.outDir = path.resolve(process.cwd(), arg.slice('--out-dir='.length));
     } else if (arg.startsWith('--max-episodes=')) {
       const n = Number.parseInt(arg.slice('--max-episodes='.length), 10);
@@ -179,6 +186,49 @@ function createSyntheticTonePcm(sampleRate = 24000, durationSec = 1.6) {
   return buf;
 }
 
+function nextAudioBaseName(dateStr, currentAudioUrl) {
+  const match = String(currentAudioUrl || '').match(/-v(\d+)\.[a-z0-9]+$/i);
+  const nextVersion = match ? Number.parseInt(match[1], 10) + 1 : 2;
+  return `${dateStr}-v${nextVersion}`;
+}
+
+async function synthesizeAndEncodeAudio({
+  apiKey,
+  script,
+  ttsModel,
+  ttsVoice,
+  episodesDir,
+  baseName,
+  mock = false,
+}) {
+  let pcmBuffer;
+  let sampleRate = 24000;
+
+  if (mock) {
+    pcmBuffer = createSyntheticTonePcm(sampleRate, 1.6);
+  } else {
+    const ttsResult = await synthesizeSpeechChunks({
+      apiKey,
+      script,
+      model: ttsModel,
+      voice: ttsVoice,
+    });
+    sampleRate = ttsResult.sampleRate;
+    pcmBuffer = concatPcmWithSilence(ttsResult.chunks, sampleRate, 0.35);
+  }
+
+  const audioMeta = await encodeAudioFile({
+    pcmBuffer,
+    sampleRate,
+    outDir: episodesDir,
+    baseName,
+  });
+  console.log(
+    `[rxpulse] Audio encoded: ${audioMeta.filename} (${audioMeta.mimeType}, ${audioMeta.sizeBytes} bytes, ${audioMeta.durationSeconds}s)`
+  );
+  return audioMeta;
+}
+
 export async function runGenerate(argv = process.argv.slice(2)) {
   await loadEnvFile(path.join(PROJECT_ROOT, '.env'));
   const opts = parseArgs(argv);
@@ -196,6 +246,58 @@ export async function runGenerate(argv = process.argv.slice(2)) {
   const episodesDir = path.join(opts.outDir, 'episodes');
   const episodesJsonPath = path.join(opts.outDir, 'data', 'episodes.json');
   const feedXmlPath = path.join(opts.outDir, 'feed.xml');
+
+  if (opts.revoiceDates.length > 0) {
+    if (!opts.mock && !apiKey) {
+      throw new Error('Missing GEMINI_API_KEY for --revoice-dates.');
+    }
+    const manifest = await loadEpisodes(episodesJsonPath);
+    const activeSiteUrl = manifest.siteUrl || siteUrl;
+    const revoicedIds = [];
+
+    for (const targetDate of opts.revoiceDates) {
+      const ep = manifest.episodes.find((item) => item && item.id === targetDate);
+      if (!ep || !ep.script) {
+        console.warn(`[rxpulse] Episode "${targetDate}" not found or has no script; skipping revoice.`);
+        continue;
+      }
+
+      const baseName = nextAudioBaseName(ep.date || targetDate, ep.audioUrl);
+      console.log(`[rxpulse] Re-synthesizing clean audio for ${targetDate} -> ${baseName}`);
+      const audioMeta = await synthesizeAndEncodeAudio({
+        apiKey,
+        script: ep.script,
+        ttsModel,
+        ttsVoice,
+        episodesDir,
+        baseName,
+        mock: opts.mock,
+      });
+
+      ep.audioUrl = `/episodes/${audioMeta.filename}`;
+      ep.audioMimeType = audioMeta.mimeType;
+      ep.audioSizeBytes = audioMeta.sizeBytes;
+      ep.durationSeconds = audioMeta.durationSeconds;
+      revoicedIds.push(targetDate);
+    }
+
+    await saveEpisodes(episodesJsonPath, {
+      updatedAt: new Date().toISOString(),
+      siteUrl: activeSiteUrl,
+      episodes: manifest.episodes,
+    });
+    const removedAudio = await pruneOldAudioFiles(episodesDir, manifest.episodes);
+    if (removedAudio.length > 0) {
+      console.log(`[rxpulse] Pruned old audio files: ${removedAudio.join(', ')}`);
+    }
+    const rssXml = generatePodcastRss({
+      episodes: manifest.episodes,
+      siteUrl: activeSiteUrl,
+    });
+    await fs.writeFile(feedXmlPath, rssXml, 'utf8');
+    console.log(`[rxpulse] Revoiced ${revoicedIds.length} episode(s): ${revoicedIds.join(', ')}`);
+    return { revoiced: revoicedIds };
+  }
 
   if (!opts.dryRun && !opts.mock) {
     const existingEarly = await loadEpisodes(episodesJsonPath);
@@ -257,31 +359,15 @@ export async function runGenerate(argv = process.argv.slice(2)) {
 
   let audioMeta = null;
   if (!opts.skipTts) {
-    let pcmBuffer;
-    let sampleRate = 24000;
-
-    if (opts.mock) {
-      pcmBuffer = createSyntheticTonePcm(sampleRate, 1.6);
-    } else {
-      const ttsResult = await synthesizeSpeechChunks({
-        apiKey,
-        script: briefing.script,
-        model: ttsModel,
-        voice: ttsVoice,
-      });
-      sampleRate = ttsResult.sampleRate;
-      pcmBuffer = concatPcmWithSilence(ttsResult.chunks, sampleRate, 0.35);
-    }
-
-    audioMeta = await encodeAudioFile({
-      pcmBuffer,
-      sampleRate,
-      outDir: episodesDir,
+    audioMeta = await synthesizeAndEncodeAudio({
+      apiKey,
+      script: briefing.script,
+      ttsModel,
+      ttsVoice,
+      episodesDir,
       baseName: opts.date,
+      mock: opts.mock,
     });
-    console.log(
-      `[rxpulse] Audio encoded: ${audioMeta.filename} (${audioMeta.mimeType}, ${audioMeta.sizeBytes} bytes, ${audioMeta.durationSeconds}s)`
-    );
   } else {
     console.log('[rxpulse] Skipping TTS audio synthesis (--skip-tts).');
   }
