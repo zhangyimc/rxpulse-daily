@@ -66,9 +66,15 @@ async function fetchWithRetry(url, options, { fetchImpl = fetch, maxRetries = 4,
 
       const retryAfterHeader = response.headers?.get?.('retry-after');
       const retryAfterSec = retryAfterHeader ? Number.parseFloat(retryAfterHeader) : Number.NaN;
-      const waitMs = Number.isFinite(retryAfterSec)
-        ? Math.max(retryAfterSec * 1000, baseDelayMs)
-        : baseDelayMs * 2 ** attempt;
+      const bodyRetryMatch = errorText.match(/retry in\s+([\d.]+)s/i);
+      const bodyRetrySec = bodyRetryMatch ? Number.parseFloat(bodyRetryMatch[1]) : Number.NaN;
+      const hintedMs = Number.isFinite(retryAfterSec)
+        ? retryAfterSec * 1000 + 1000
+        : Number.isFinite(bodyRetrySec)
+          ? bodyRetrySec * 1000 + 1000
+          : 0;
+      const floorMs = response.status === 429 ? 15000 : baseDelayMs;
+      const waitMs = Math.max(hintedMs, floorMs, baseDelayMs * 2 ** attempt);
 
       console.warn(`[gemini] HTTP ${response.status}, retrying in ${Math.round(waitMs)}ms...`);
       await sleep(waitMs);
@@ -379,7 +385,7 @@ export async function synthesizeSpeechChunks({
   model = 'gemini-3.8-flash-tts',
   voice = 'Sulafat',
   fetchImpl = fetch,
-  delayMs = 2000,
+  delayMs = 21000,
 }) {
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is required for Gemini TTS.');
