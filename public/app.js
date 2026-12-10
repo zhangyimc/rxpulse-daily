@@ -50,6 +50,16 @@ const els = {
   toast: document.getElementById('toast'),
 };
 
+function trackEvent(eventName, params = {}) {
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params);
+    }
+  } catch {
+    // Ignore analytics errors (e.g. blocked by ad-blocker)
+  }
+}
+
 function formatTime(seconds) {
   const s = Math.max(0, Math.floor(seconds || 0));
   const mins = Math.floor(s / 60);
@@ -192,6 +202,11 @@ function startSpeechFallback(startFromIndex = 0) {
   }, 1000);
 
   updatePlayButton(true);
+  trackEvent('play_briefing', {
+    episode_id: ep.id,
+    episode_title: ep.title,
+    audio_mode: 'browser_voice',
+  });
   speakSegmentAt(startFromIndex);
 }
 
@@ -292,6 +307,13 @@ function renderHighlights(highlights = []) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = item.title;
+    link.addEventListener('click', () => {
+      trackEvent('open_story', {
+        episode_id: state.currentEpisode?.id || '',
+        story_source: item.source || '',
+        story_category: item.category || '',
+      });
+    });
     h3.appendChild(link);
 
     const takeaway = document.createElement('p');
@@ -346,7 +368,10 @@ function renderArchive() {
     titleDiv.textContent = ep.title;
 
     btn.append(top, titleDiv);
-    btn.addEventListener('click', () => selectEpisode(ep.id));
+    btn.addEventListener('click', () => {
+      trackEvent('switch_episode', { episode_id: ep.id });
+      selectEpisode(ep.id);
+    });
     els.archiveList.appendChild(btn);
   }
 }
@@ -420,11 +445,24 @@ function bindEvents() {
     }
   });
 
-  els.audioEl.addEventListener('play', () => updatePlayButton(true));
+  els.audioEl.addEventListener('play', () => {
+    updatePlayButton(true);
+    if (state.currentEpisode) {
+      trackEvent('play_briefing', {
+        episode_id: state.currentEpisode.id,
+        episode_title: state.currentEpisode.title,
+        audio_mode: 'studio_audio',
+      });
+    }
+  });
   els.audioEl.addEventListener('pause', () => updatePlayButton(false));
   els.audioEl.addEventListener('ended', () => {
     updatePlayButton(false);
     if (state.currentEpisode) {
+      trackEvent('complete_briefing', {
+        episode_id: state.currentEpisode.id,
+        episode_title: state.currentEpisode.title,
+      });
       saveEpisodeProgress(state.currentEpisode.id, 0, els.audioEl.duration);
       renderArchive();
     }
@@ -468,6 +506,7 @@ function bindEvents() {
 
   els.copyRssBtn.addEventListener('click', async () => {
     const rssUrl = `${window.location.origin}/feed.xml`;
+    trackEvent('copy_rss', { episode_id: state.currentEpisode?.id || '' });
     try {
       await navigator.clipboard.writeText(rssUrl);
       showToast('Copied Podcast RSS URL to clipboard');
