@@ -210,11 +210,13 @@ test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV str
   assert.deepEqual(extractedWav.pcm, rawPcm);
 });
 
-test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404', async () => {
+test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404 and sends raw script text', async () => {
   const samplePcm = Buffer.from([10, 20, 30, 40]);
   const calls = [];
-  const mockFetch = async (url) => {
+  const bodies = [];
+  const mockFetch = async (url, init) => {
     calls.push(url);
+    bodies.push(JSON.parse(init.body));
     if (calls.length === 1) {
       return new Response(JSON.stringify({ error: { message: 'Model not found' } }), {
         status: 404,
@@ -254,6 +256,7 @@ test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404', async ()
   assert.equal(calls.length, 2);
   assert.ok(calls[0].includes('gemini-3.8-flash-tts'));
   assert.ok(calls[1].includes('gemini-3.8-flash-lite-tts'));
+  assert.equal(bodies[0].contents[0].parts[0].text, 'Hello listeners, welcome to RxPulse Daily.');
   assert.equal(result.sampleRate, 24000);
   assert.equal(result.chunks.length, 1);
   assert.deepEqual(result.chunks[0], samplePcm);
@@ -359,6 +362,33 @@ test('End-to-end mock CLI run and HTTP 206 Range preview server', async () => {
     assert.equal(rangeRes.status, 206);
     assert.match(String(rangeRes.headers['content-range'] || ''), /^bytes 0-99\/\d+$/);
     assert.equal(rangeRes.body.length, 100);
+
+    // Re-voice existing episode with cache-busting -v2 filename and old audio pruning
+    await execFileAsync(
+      process.execPath,
+      [
+        path.join(PROJECT_ROOT, 'scripts/generate.mjs'),
+        '--mock',
+        '--revoice-dates=2026-12-09',
+        `--out-dir=${tmpPublic}`,
+      ],
+      { cwd: PROJECT_ROOT }
+    );
+
+    const revoicedManifest = JSON.parse(
+      await fs.readFile(path.join(tmpPublic, 'data/episodes.json'), 'utf8')
+    );
+    const revoicedEp = revoicedManifest.episodes[0];
+    assert.equal(revoicedEp.title, ep.title);
+    assert.equal(revoicedEp.script, ep.script);
+    assert.ok(revoicedEp.audioUrl?.startsWith('/episodes/2026-12-09-v2.'));
+
+    const episodeFiles = await fs.readdir(path.join(tmpPublic, 'episodes'));
+    assert.equal(episodeFiles.length, 1);
+    assert.ok(episodeFiles[0].startsWith('2026-12-09-v2.'));
+
+    const updatedFeed = await fs.readFile(path.join(tmpPublic, 'feed.xml'), 'utf8');
+    assert.ok(updatedFeed.includes(revoicedEp.audioUrl));
   } finally {
     await fs.rm(tmpPublic, { recursive: true, force: true });
   }
