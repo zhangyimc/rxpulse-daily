@@ -6,7 +6,7 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 18:20:35 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 19:45:05 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
@@ -14,14 +14,14 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
     <item>
-      <title>RxPulse Daily: AI&apos;s Medical Revolution &amp; Oversight</title>
-      <description>Artificial intelligence is reshaping medicine, driving a massive surge in clinical patents and sparking important conversations about hospital oversight, rare disease drug discovery, and agentic workflows. As markets project explosive growth through 2031, leaders across biotech and healthcare are balancing rapid innovation with calls for stricter governance and security.</description>
+      <title>RxPulse Daily: FDA AI Post-Market Focus and Pharma&apos;s Next Wave</title>
+      <description>Welcome to RxPulse Daily for Friday, December 11, 2026. Today, we cover the FDA&apos;s expanding internal AI surveillance strategy, fresh clinical trial recruitment tools, and new perspectives from top biotech leaders on the realistic limits and potential of medical AI.</description>
       <link>https://rxpulse-daily-123.web.app/?ep=2026-12-11&amp;edition=deep</link>
       <guid isPermaLink="false">rxpulse-daily-2026-12-11-deep</guid>
-      <pubDate>Fri, 11 Dec 2026 18:20:35 GMT</pubDate>
-      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-11-deep.mp3" length="3820844" type="audio/mpeg" />
-      <itunes:duration>10:37</itunes:duration>
-      <itunes:summary>Artificial intelligence is reshaping medicine, driving a massive surge in clinical patents and sparking important conversations about hospital oversight, rare disease drug discovery, and agentic workflows. As markets project explosive growth through 2031, leaders across biotech and healthcare are balancing rapid innovation with calls for stricter governance and security.</itunes:summary>
+      <pubDate>Fri, 11 Dec 2026 19:45:05 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-11-deep-v2.mp3" length="2538668" type="audio/mpeg" />
+      <itunes:duration>07:03</itunes:duration>
+      <itunes:summary>Welcome to RxPulse Daily for Friday, December 11, 2026. Today, we cover the FDA&apos;s expanding internal AI surveillance strategy, fresh clinical trial recruitment tools, and new perspectives from top biotech leaders on the realistic limits and potential of medical AI.</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
