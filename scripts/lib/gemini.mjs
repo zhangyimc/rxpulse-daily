@@ -368,10 +368,10 @@ Produce a valid JSON object with a single field "deepScript": a complete, engagi
  * Split a long broadcast script into paragraph/sentence chunks under maxChars
  * for reliable Gemini TTS generation.
  * @param {string} script
- * @param {number} [maxChars=3000]
+ * @param {number} [maxChars=3800]
  * @returns {string[]}
  */
-export function splitScriptForTts(script, maxChars = 3000) {
+export function splitScriptForTts(script, maxChars = 3800) {
   if (!script || typeof script !== 'string') return [];
   const paragraphs = script
     .split(/\n+/)
@@ -548,7 +548,7 @@ export async function synthesizeSpeechChunks({
               'x-goog-api-key': apiKey,
             },
             body: JSON.stringify(body),
-            signal: AbortSignal.timeout(120000),
+            signal: AbortSignal.timeout(150000),
           },
           { fetchImpl }
         );
