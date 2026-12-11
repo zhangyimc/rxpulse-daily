@@ -66,6 +66,29 @@
             <h1 id="episodeTitle" class="episode-title">Loading today’s briefing...</h1>
             <p id="episodeSummary" class="episode-summary"></p>
 
+            <div class="edition-switch" role="group" aria-label="Briefing edition">
+              <button
+                id="editionQuickBtn"
+                class="edition-btn active"
+                type="button"
+                data-edition="quick"
+                aria-pressed="true"
+              >
+                <span class="edition-name">Quick Briefing</span>
+                <span id="quickDurationTag" class="edition-dur">~5 min</span>
+              </button>
+              <button
+                id="editionDeepBtn"
+                class="edition-btn"
+                type="button"
+                data-edition="deep"
+                aria-pressed="false"
+              >
+                <span class="edition-name">Commute Deep Dive</span>
+                <span id="deepDurationTag" class="edition-dur">~15 min</span>
+              </button>
+            </div>
+
             <div id="demoBanner" class="demo-banner hidden">
               <strong>Demo Briefing (Browser Voice Mode):</strong>
               This sample episode plays using your browser’s built-in speech voice. Add your free
@@ -168,8 +191,10 @@
               <span id="archiveCount" class="archive-count">0 episodes</span>
             </div>
             <p class="archive-hint">
-              Listen on mobile: open in Safari/Chrome and tap <strong>Add to Home Screen</strong>,
-              or subscribe via <a href="/feed.xml" target="_blank" rel="noopener">Podcast RSS</a>.
+              Rolling 15-day archive. Listen on mobile: open in Safari/Chrome and tap
+              <strong>Add to Home Screen</strong>, or subscribe via
+              <a href="/feed.xml" target="_blank" rel="noopener">Quick RSS (5 min)</a> &middot;
+              <a href="/feed-commute.xml" target="_blank" rel="noopener">Commute RSS (15 min)</a>.
             </p>
             <div id="archiveList" class="archive-list"></div>
           </div>
