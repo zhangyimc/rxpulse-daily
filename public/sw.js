@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rxpulse-shell-v2';
+const CACHE_NAME = 'rxpulse-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname === '/data/episodes.json' ||
     url.pathname === '/feed.xml' ||
-    url.pathname === '/feed-commute.xml'
+    url.pathname === '/feed-deep.xml'
   ) {
     event.respondWith(
       fetch(request)
