@@ -28,10 +28,10 @@ export async function loadEpisodes(jsonPath) {
  * is added, sort newest-first, and trim to `maxEpisodes`.
  * @param {Array<object>} episodes
  * @param {object} newEpisode
- * @param {number} [maxEpisodes=30]
+ * @param {number} [maxEpisodes=15]
  * @returns {Array<object>}
  */
-export function upsertEpisode(episodes, newEpisode, maxEpisodes = 30) {
+export function upsertEpisode(episodes, newEpisode, maxEpisodes = 15) {
   const existing = Array.isArray(episodes) ? episodes : [];
   const filtered = existing.filter((ep) => {
     if (ep.id === newEpisode.id) return false;
@@ -65,7 +65,8 @@ export async function saveEpisodes(jsonPath, payload) {
 export async function pruneOldAudioFiles(episodesDir, keptEpisodes) {
   const keptFiles = new Set(
     (keptEpisodes || [])
-      .map((ep) => (ep.audioUrl ? path.posix.basename(ep.audioUrl) : ''))
+      .flatMap((ep) => [ep?.audioUrl, ep?.deepAudioUrl])
+      .map((url) => (url ? path.posix.basename(url) : ''))
       .filter(Boolean)
   );
 
