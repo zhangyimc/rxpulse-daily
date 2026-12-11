@@ -206,7 +206,7 @@ export async function generateBriefingScript({
 
   const formattedDate = formatBroadcastDate(dateStr);
 
-  const prompt = `You are the host and senior medical technology editor of "RxPulse Daily", an English-language morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine.
+  const prompt = `You are writing a natural single-host spoken broadcast script for "RxPulse Daily", an English-language morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine.
 
 Date of broadcast: ${formattedDate} (ISO: ${dateStr})
 
@@ -219,12 +219,13 @@ Instructions:
    - "title": Crisp episode headline (max 80 characters).
    - "summary": 2 to 3 concise sentences summarizing the day's overarching theme.
    - "highlights": Array of 4 to 6 objects, each copying the exact "url" and "source" from the candidate list, with a clean "title", concise "category" (e.g., "Drug Discovery", "Clinical AI", "Regulatory & FDA", "Diagnostics", "Health Systems"), and a 1-2 sentence "takeaway" explaining why it matters.
-   - "script": A complete single-host radio briefing script of roughly 750 to 900 words (about 5 minutes spoken):
+   - "script": A complete single-host radio briefing script of roughly 550 to 750 words:
      * Start with a warm, crisp morning greeting naming RxPulse Daily and the exact date (${formattedDate}) — use that exact day of the week and date.
      * Write in natural spoken American English — like a seasoned NPR "Up First" or "Morning Edition" host talking directly to one listener. Use natural contractions ("we're", "it's", "that's", "here's"), varied sentence lengths, and conversational transitions ("Turning to...", "What makes this interesting is...", "Meanwhile..."), avoiding stiff press-release phrasing.
      * Cover each selected highlight with clear narrative flow and plain-English "why it matters" insights.
      * End with a clean, warm sign-off inviting listeners back tomorrow.
-     * STRICT RULES FOR SCRIPT: Plain spoken prose only. NO markdown, NO asterisks, NO bullet points, NO headings, NO sound-effect tags, and NO spoken URLs or "https://". Ground every claim strictly in the provided articles — do not invent trial numbers, funding figures, or quotes not present in the source list.`;
+     * Format as short, natural paragraphs separated by blank lines (\\n\\n) — one paragraph per story or transition — for clean vocal pacing and transcript readability.
+     * STRICT RULES FOR SCRIPT: Plain spoken prose only. NO markdown, NO asterisks, NO bullet points, NO headings, NO sound-effect tags, and NO spoken URLs or "https://". NEVER introduce the speaker with job titles, roles, or credentials (do NOT say "senior medical technology editor", "your host and...", etc.) — simply greet listeners warmly with RxPulse Daily and the exact date, and sign off cleanly without self-referential titles. Ground every claim strictly in the provided articles — do not invent trial numbers, funding figures, or quotes not present in the source list.`;
 
   const body = {
     contents: [
@@ -309,7 +310,7 @@ export async function generateDeepDiveScript({
     .join('\n\n');
   const formattedDate = formatBroadcastDate(dateStr);
 
-  const prompt = `You are the host and senior medical technology editor of "RxPulse Daily", producing the extended "Deep Dive Edition" — an in-depth ~15-minute morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine, styled like NPR's "Up First".
+  const prompt = `You are writing a natural single-host spoken broadcast script for "RxPulse Daily", producing the extended "Deep Dive Edition" — an in-depth morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine, styled like NPR's "Up First".
 
 Date of broadcast: ${formattedDate} (ISO: ${dateStr})
 Episode headline: ${briefing.title}
@@ -322,12 +323,12 @@ Source articles from today's feed:
 ${formattedArticles}
 
 Instructions:
-Produce a valid JSON object with a single field "deepScript": a complete, engaging single-host broadcast script of roughly 2,150 to 2,400 words (about 15 minutes spoken at a relaxed conversational pace), organized into clear segments:
+Produce a valid JSON object with a single field "deepScript": a complete, engaging single-host broadcast script of roughly 1,500 to 1,850 words at a relaxed conversational pace, organized into clear segments:
 1. Opening & Roadmap: Warm morning greeting naming RxPulse Daily Deep Dive and the exact date (${formattedDate}) — use that exact day of the week and date — plus a brief roadmap of the stories ahead.
 2. Deep Dives on the Top Stories: Spend rich, thoughtful airtime on the flagship stories in the lineup above. Unpack what actually happened, the scientific, clinical, or operational mechanics behind each development, and why pharma R&D teams, regulators, hospitals, or investors care. Connect dots across stories in broader industry context (FDA expectations, workflow adoption, clinical validation hurdles, capital allocation) without fabricating numbers or facts.
 3. Extended Lineup & Rapid-Fire Radar: Cover the remaining curated highlights with clear transitions, then include a brisk "Rapid-Fire Radar" segment rounding up 2 to 3 additional notable stories from the candidate source list above so listeners who want deeper context get complete coverage of the morning's AI-in-medicine landscape.
 4. Synthesis & Sign-Off: Sound like an experienced public-radio host speaking to a smart colleague — natural contractions, rhetorical questions, unhurried pacing. Close with a concise big-picture takeaway and a warm sign-off inviting listeners back tomorrow.
-5. STRICT RULES FOR SCRIPT: Plain spoken prose only with natural paragraph breaks. NO markdown, NO asterisks, NO bullet points, NO headings, NO sound-effect tags, and NO spoken URLs or "https://". Ground every factual claim strictly in the provided articles and highlights.`;
+5. STRICT RULES FOR SCRIPT: Format as short, natural paragraphs separated by blank lines (\\n\\n) — one paragraph per story or transition — for clean vocal pacing and transcript readability. Plain spoken prose only. NO markdown, NO asterisks, NO bullet points, NO headings, NO sound-effect tags, and NO spoken URLs or "https://". NEVER introduce the speaker with job titles, roles, or credentials (do NOT say "senior medical technology editor", "your host and...", etc.) — simply greet listeners warmly with RxPulse Daily and the exact date, and sign off cleanly without self-referential titles. Ground every factual claim strictly in the provided articles and highlights.`;
 
   const body = {
     contents: [
@@ -366,16 +367,17 @@ Produce a valid JSON object with a single field "deepScript": a complete, engagi
 
 /**
  * Split a long broadcast script into paragraph/sentence chunks under maxChars
- * for reliable Gemini TTS generation.
+ * for reliable Gemini TTS generation without mid-stream drift or restarts.
  * @param {string} script
- * @param {number} [maxChars=3800]
+ * @param {number} [maxChars=1800]
  * @returns {string[]}
  */
-export function splitScriptForTts(script, maxChars = 3800) {
+export function splitScriptForTts(script, maxChars = 1800) {
   if (!script || typeof script !== 'string') return [];
-  const paragraphs = script
+  const cleaned = script.replace(/[\u200B-\u200D\uFEFF]/g, '');
+  const paragraphs = cleaned
     .split(/\n+/)
-    .map((p) => p.trim())
+    .map((p) => p.replace(/[ \t]{2,}/g, ' ').trim())
     .filter(Boolean);
 
   const chunks = [];
@@ -534,52 +536,70 @@ export async function synthesizeSpeechChunks({
       },
     };
 
-    let res;
-    while (activeModelIndex < candidates.length) {
-      const candidate = candidates[activeModelIndex];
-      const url = `${GEMINI_BASE_URL}/models/${encodeURIComponent(candidate)}:generateContent`;
-      try {
-        res = await fetchWithRetry(
-          url,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
+    let audioPart = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt > 0 && delayMs > 0) {
+        await sleep(delayMs);
+      }
+
+      let res;
+      while (activeModelIndex < candidates.length) {
+        const candidate = candidates[activeModelIndex];
+        const url = `${GEMINI_BASE_URL}/models/${encodeURIComponent(candidate)}:generateContent`;
+        try {
+          res = await fetchWithRetry(
+            url,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
+              body: JSON.stringify(body),
+              signal: AbortSignal.timeout(150000),
             },
-            body: JSON.stringify(body),
-            signal: AbortSignal.timeout(150000),
-          },
-          { fetchImpl }
-        );
-        break;
-      } catch (err) {
-        if ((err.status === 404 || err.status === 429) && i === 0) {
-          if (activeModelIndex === candidates.length - 1 && !discovered) {
-            discovered = true;
-            const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'tts' })).filter(
-              (m) => !candidates.includes(m)
-            );
-            if (extra.length > 0) {
-              console.warn(`[gemini] Discovered TTS candidate models: ${extra.join(', ')}`);
-              candidates.push(...extra);
+            { fetchImpl }
+          );
+          break;
+        } catch (err) {
+          if ((err.status === 404 || err.status === 429) && i === 0) {
+            if (activeModelIndex === candidates.length - 1 && !discovered) {
+              discovered = true;
+              const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'tts' })).filter(
+                (m) => !candidates.includes(m)
+              );
+              if (extra.length > 0) {
+                console.warn(`[gemini] Discovered TTS candidate models: ${extra.join(', ')}`);
+                candidates.push(...extra);
+              }
+            }
+            if (activeModelIndex < candidates.length - 1) {
+              console.warn(
+                `[gemini] TTS model "${candidate}" returned ${err.status}, falling back to "${candidates[activeModelIndex + 1]}".`
+              );
+              activeModelIndex += 1;
+              continue;
             }
           }
-          if (activeModelIndex < candidates.length - 1) {
-            console.warn(
-              `[gemini] TTS model "${candidate}" returned ${err.status}, falling back to "${candidates[activeModelIndex + 1]}".`
-            );
-            activeModelIndex += 1;
-            continue;
-          }
+          throw err;
         }
-        throw err;
       }
+
+      const json = await res.json();
+      const candidateResp = json?.candidates?.[0];
+      const finishReason = candidateResp?.finishReason;
+      const parts = candidateResp?.content?.parts || [];
+      audioPart = parts.find((p) => p.inlineData?.data) || null;
+
+      if (finishReason && finishReason !== 'STOP' && attempt === 0) {
+        console.warn(
+          `[gemini] TTS chunk ${i + 1}/${textChunks.length} finished with "${finishReason}", retrying once...`
+        );
+        continue;
+      }
+      break;
     }
 
-    const json = await res.json();
-    const parts = json?.candidates?.[0]?.content?.parts || [];
-    const audioPart = parts.find((p) => p.inlineData?.data);
     if (!audioPart) {
       throw new Error(`Gemini TTS chunk ${i + 1}/${textChunks.length} returned no audio inlineData.`);
     }
