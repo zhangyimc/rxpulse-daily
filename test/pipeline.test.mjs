@@ -115,11 +115,29 @@ test('PCM concatenation, WAV header validation, duration, and local audio encodi
   }
 });
 
-test('upsertEpisode and pruneOldAudioFiles manage rolling 30-day archive', async () => {
+test('upsertEpisode and pruneOldAudioFiles manage rolling 15-day dual-edition archive', async () => {
   const demo = { id: '2026-12-01', date: '2026-12-01', isDemo: true, audioUrl: null };
-  const ep1 = { id: '2026-12-08', date: '2026-12-08', isDemo: false, audioUrl: '/episodes/2026-12-08.m4a' };
-  const ep2 = { id: '2026-12-09', date: '2026-12-09', isDemo: false, audioUrl: '/episodes/2026-12-09.m4a' };
-  const ep3 = { id: '2026-12-10', date: '2026-12-10', isDemo: false, audioUrl: '/episodes/2026-12-10.m4a' };
+  const ep1 = {
+    id: '2026-12-08',
+    date: '2026-12-08',
+    isDemo: false,
+    audioUrl: '/episodes/2026-12-08.m4a',
+    deepAudioUrl: '/episodes/2026-12-08-deep.m4a',
+  };
+  const ep2 = {
+    id: '2026-12-09',
+    date: '2026-12-09',
+    isDemo: false,
+    audioUrl: '/episodes/2026-12-09.m4a',
+    deepAudioUrl: '/episodes/2026-12-09-deep.m4a',
+  };
+  const ep3 = {
+    id: '2026-12-10',
+    date: '2026-12-10',
+    isDemo: false,
+    audioUrl: '/episodes/2026-12-10.m4a',
+    deepAudioUrl: '/episodes/2026-12-10-deep.m4a',
+  };
 
   let list = upsertEpisode([demo], ep1, 2);
   assert.equal(list.length, 1);
@@ -133,54 +151,96 @@ test('upsertEpisode and pruneOldAudioFiles manage rolling 30-day archive', async
     ['2026-12-10', '2026-12-09']
   );
 
+  // Verify default cap is 15 episodes
+  let fifteenPlus = [];
+  for (let day = 1; day <= 18; day += 1) {
+    const id = `2026-12-${String(day).padStart(2, '0')}`;
+    fifteenPlus = upsertEpisode(fifteenPlus, { id, date: id, isDemo: false, audioUrl: null });
+  }
+  assert.equal(fifteenPlus.length, 15);
+  assert.equal(fifteenPlus[0].id, '2026-12-18');
+  assert.equal(fifteenPlus[14].id, '2026-12-04');
+
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'rxpulse-prune-'));
   try {
     await fs.writeFile(path.join(tmpDir, '.gitkeep'), '');
     await fs.writeFile(path.join(tmpDir, '2026-12-08.m4a'), 'old');
+    await fs.writeFile(path.join(tmpDir, '2026-12-08-deep.m4a'), 'old-deep');
     await fs.writeFile(path.join(tmpDir, '2026-12-09.m4a'), 'keep');
+    await fs.writeFile(path.join(tmpDir, '2026-12-09-deep.m4a'), 'keep-deep');
     await fs.writeFile(path.join(tmpDir, '2026-12-10.m4a'), 'keep');
+    await fs.writeFile(path.join(tmpDir, '2026-12-10-deep.m4a'), 'keep-deep');
 
     const removed = await pruneOldAudioFiles(tmpDir, list);
-    assert.deepEqual(removed, ['2026-12-08.m4a']);
+    assert.deepEqual(removed.sort(), ['2026-12-08-deep.m4a', '2026-12-08.m4a']);
     const remaining = await fs.readdir(tmpDir);
     assert.ok(remaining.includes('.gitkeep'));
     assert.ok(remaining.includes('2026-12-09.m4a'));
+    assert.ok(remaining.includes('2026-12-09-deep.m4a'));
+    assert.ok(remaining.includes('2026-12-10-deep.m4a'));
     assert.ok(!remaining.includes('2026-12-08.m4a'));
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
 });
 
-test('generatePodcastRss emits valid XML with escaping and enclosures', () => {
+test('generatePodcastRss emits valid XML for Quick and Commute editions', () => {
+  const episodes = [
+    {
+      id: '2026-12-09',
+      date: '2026-12-09',
+      publishedAt: '2026-12-09T11:00:00.000Z',
+      title: 'AI & Pharma: "Phase II" Update',
+      summary: 'Summary with <tags> & quotes.',
+      audioUrl: '/episodes/2026-12-09.m4a',
+      audioMimeType: 'audio/mp4',
+      audioSizeBytes: 123456,
+      durationSeconds: 305,
+      deepAudioUrl: '/episodes/2026-12-09-deep.m4a',
+      deepAudioMimeType: 'audio/mp4',
+      deepAudioSizeBytes: 456789,
+      deepDurationSeconds: 905,
+    },
+    {
+      id: '2026-12-08',
+      date: '2026-12-08',
+      title: 'Text-only episode',
+      summary: 'No audio.',
+      audioUrl: null,
+      deepAudioUrl: null,
+    },
+  ];
+
   const xml = generatePodcastRss({
     siteUrl: 'https://demo.web.app/',
-    episodes: [
-      {
-        id: '2026-12-09',
-        date: '2026-12-09',
-        publishedAt: '2026-12-09T11:00:00.000Z',
-        title: 'AI & Pharma: "Phase II" Update',
-        summary: 'Summary with <tags> & quotes.',
-        audioUrl: '/episodes/2026-12-09.m4a',
-        audioMimeType: 'audio/mp4',
-        audioSizeBytes: 123456,
-        durationSeconds: 185,
-      },
-      {
-        id: '2026-12-08',
-        date: '2026-12-08',
-        title: 'Text-only episode',
-        summary: 'No audio.',
-        audioUrl: null,
-      },
-    ],
+    episodes,
   });
 
   assert.ok(xml.includes('<title>AI &amp; Pharma: &quot;Phase II&quot; Update</title>'));
   assert.ok(xml.includes('url="https://demo.web.app/episodes/2026-12-09.m4a"'));
   assert.ok(xml.includes('length="123456" type="audio/mp4"'));
-  assert.ok(xml.includes('<itunes:duration>03:05</itunes:duration>'));
+  assert.ok(xml.includes('<itunes:duration>05:05</itunes:duration>'));
   assert.ok(!xml.includes('Text-only episode'));
+
+  const commuteXml = generatePodcastRss({
+    siteUrl: 'https://demo.web.app/',
+    episodes,
+    title: 'RxPulse Daily — Commute Edition',
+    audioField: 'deepAudioUrl',
+    sizeField: 'deepAudioSizeBytes',
+    mimeField: 'deepAudioMimeType',
+    durationField: 'deepDurationSeconds',
+    feedPath: '/feed-commute.xml',
+    guidSuffix: '-commute',
+    episodeQuerySuffix: '&edition=deep',
+  });
+
+  assert.ok(commuteXml.includes('href="https://demo.web.app/feed-commute.xml"'));
+  assert.ok(commuteXml.includes('url="https://demo.web.app/episodes/2026-12-09-deep.m4a"'));
+  assert.ok(commuteXml.includes('length="456789" type="audio/mp4"'));
+  assert.ok(commuteXml.includes('<itunes:duration>15:05</itunes:duration>'));
+  assert.ok(commuteXml.includes('rxpulse-daily-2026-12-09-commute'));
+  assert.ok(commuteXml.includes('?ep=2026-12-09&amp;edition=deep'));
 });
 
 test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV stripping', () => {
@@ -192,6 +252,14 @@ test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV str
   assert.ok(chunks.length >= 3);
   for (const chunk of chunks) {
     assert.ok(chunk.length <= 250);
+  }
+
+  // Verify default 3000-char ceiling chunks a ~15-min (~14,000-char) script into ~5 chunks
+  const largeScript = Array.from({ length: 6 }, () => 'A'.repeat(2300)).join('\n\n');
+  const defaultChunks = splitScriptForTts(largeScript);
+  assert.equal(defaultChunks.length, 6);
+  for (const chunk of defaultChunks) {
+    assert.ok(chunk.length <= 3000);
   }
 
   const rawPcm = Buffer.from([1, 2, 3, 4, 5, 6]);
@@ -267,12 +335,28 @@ test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () 
   assert.equal(formatBroadcastDate('2026-12-09'), 'Wednesday, December 9, 2026');
   assert.equal(formatBroadcastDate('2026-12-10'), 'Thursday, December 10, 2026');
 
-  const realEp = { id: '2026-12-10', isDemo: false, audioUrl: '/episodes/2026-12-10.mp3' };
-  const demoEp = { id: '2026-12-10', isDemo: true, audioUrl: '/episodes/2026-12-10.mp3' };
+  const dualEp = {
+    id: '2026-12-10',
+    isDemo: false,
+    audioUrl: '/episodes/2026-12-10.mp3',
+    deepAudioUrl: '/episodes/2026-12-10-deep.mp3',
+  };
+  const quickOnlyEp = { id: '2026-12-10', isDemo: false, audioUrl: '/episodes/2026-12-10.mp3' };
+  const demoEp = {
+    id: '2026-12-10',
+    isDemo: true,
+    audioUrl: '/episodes/2026-12-10.mp3',
+    deepAudioUrl: '/episodes/2026-12-10-deep.mp3',
+  };
   const textOnlyEp = { id: '2026-12-10', isDemo: false, audioUrl: null };
 
-  assert.equal(shouldSkipExistingEpisode([realEp], '2026-12-10')?.id, '2026-12-10');
-  assert.equal(shouldSkipExistingEpisode([realEp], '2026-12-10', { force: true }), null);
+  assert.equal(shouldSkipExistingEpisode([dualEp], '2026-12-10')?.id, '2026-12-10');
+  assert.equal(shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10'), null);
+  assert.equal(
+    shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10', { skipDeep: true })?.id,
+    '2026-12-10'
+  );
+  assert.equal(shouldSkipExistingEpisode([dualEp], '2026-12-10', { force: true }), null);
   assert.equal(shouldSkipExistingEpisode([demoEp], '2026-12-10'), null);
   assert.equal(shouldSkipExistingEpisode([textOnlyEp], '2026-12-10', { skipTts: false }), null);
   assert.equal(shouldSkipExistingEpisode([textOnlyEp], '2026-12-10', { skipTts: true })?.id, '2026-12-10');
@@ -345,9 +429,15 @@ test('End-to-end mock CLI run and HTTP 206 Range preview server', async () => {
     assert.equal(ep.id, '2026-12-09');
     assert.ok(ep.audioUrl?.startsWith('/episodes/2026-12-09.'));
     assert.ok(ep.audioSizeBytes > 0);
+    assert.ok(ep.deepAudioUrl?.startsWith('/episodes/2026-12-09-deep.'));
+    assert.ok(ep.deepAudioSizeBytes > 0);
+    assert.ok(ep.deepScript?.length > 100);
 
     const feedXml = await fs.readFile(path.join(tmpPublic, 'feed.xml'), 'utf8');
     assert.ok(feedXml.includes(ep.audioUrl));
+    const commuteFeedXml = await fs.readFile(path.join(tmpPublic, 'feed-commute.xml'), 'utf8');
+    assert.ok(commuteFeedXml.includes(ep.deepAudioUrl));
+    assert.ok(commuteFeedXml.includes('?ep=2026-12-09&amp;edition=deep'));
 
     // Also copy index.html so preview server can serve `/`
     await fs.copyFile(path.join(PROJECT_ROOT, 'public/index.html'), path.join(tmpPublic, 'index.html'));
@@ -385,14 +475,19 @@ test('End-to-end mock CLI run and HTTP 206 Range preview server', async () => {
     const revoicedEp = revoicedManifest.episodes[0];
     assert.equal(revoicedEp.title, ep.title);
     assert.equal(revoicedEp.script, ep.script);
+    assert.equal(revoicedEp.deepScript, ep.deepScript);
     assert.ok(revoicedEp.audioUrl?.startsWith('/episodes/2026-12-09-v2.'));
+    assert.ok(revoicedEp.deepAudioUrl?.startsWith('/episodes/2026-12-09-deep-v2.'));
 
     const episodeFiles = await fs.readdir(path.join(tmpPublic, 'episodes'));
-    assert.equal(episodeFiles.length, 1);
-    assert.ok(episodeFiles[0].startsWith('2026-12-09-v2.'));
+    assert.equal(episodeFiles.length, 2);
+    assert.ok(episodeFiles.some((name) => name.startsWith('2026-12-09-v2.')));
+    assert.ok(episodeFiles.some((name) => name.startsWith('2026-12-09-deep-v2.')));
 
     const updatedFeed = await fs.readFile(path.join(tmpPublic, 'feed.xml'), 'utf8');
     assert.ok(updatedFeed.includes(revoicedEp.audioUrl));
+    const updatedCommuteFeed = await fs.readFile(path.join(tmpPublic, 'feed-commute.xml'), 'utf8');
+    assert.ok(updatedCommuteFeed.includes(revoicedEp.deepAudioUrl));
   } finally {
     await fs.rm(tmpPublic, { recursive: true, force: true });
   }
