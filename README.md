@@ -3,8 +3,8 @@
 一个**零成本、无需绑定信用卡**的每日 AI 医药广播工具（Web App / PWA + Podcast RSS）：
 - **新闻来源**：每日自动抓取公开 RSS（Google News 医药/医疗 AI、npj Digital Medicine、Fierce Biotech/Pharma/Healthcare、STAT News、Nature Biotechnology）。
 - **AI 脚本 + 语音合成**：调用 **Google Gemini API 免费额度**（文本汇总生成播客稿 + 原生 Gemini TTS 语音合成，无需额外购买 TTS 服务）。
-- **双版本每日播报 + 15 天滚动归档**：每天同时生成 **Quick Briefing（~5 分钟，NPR News Now 风格）** 与 **Commute Deep Dive（~15 分钟，NPR Up First 风格）** 两个音频版本，服务器与网页自动只保留最近 **15 天**音频与记录（`48kbps` 语音压缩，节省存储空间）。
-- **托管与手机收听**：托管在 **Firebase Hosting（Spark 免费计划）**，支持电脑浏览器、手机 Safari/Chrome **添加到主屏幕（PWA）**，锁屏/AirPods 控制播放，也支持导出 `/feed.xml`（Quick）或 `/feed-commute.xml`（Commute）到 Apple Podcasts / Pocket Casts。
+- **双版本每日播报 + 15 天滚动归档**：每天同时生成 **Quick Briefing（~5 分钟，NPR News Now 风格）** 与 **Deep Dive（~15 分钟，NPR Up First 风格）** 两个音频版本，服务器与网页自动只保留最近 **15 天**音频与记录（`48kbps` 语音压缩，节省存储空间）。
+- **托管与手机收听**：托管在 **Firebase Hosting（Spark 免费计划）**，支持电脑浏览器、手机 Safari/Chrome **添加到主屏幕（PWA）**，锁屏/AirPods 控制播放，也支持导出 `/feed.xml`（Quick）或 `/feed-deep.xml`（Deep Dive）到 Apple Podcasts / Pocket Casts。
 - **零外部 npm 依赖**：纯 Node.js ESM（Node >= 20）编写，开箱即跑。
 
 ---
@@ -89,4 +89,4 @@ npm test
 
 - **iPhone (Safari)**：打开你的 `https://<your-project-id>.web.app` → 点击底部分享按钮 → 选择 **“添加到主屏幕” (Add to Home Screen)** → 之后就像独立 App 一样启动，支持锁屏与 AirPods 暂停/快进控制。
 - **Android (Chrome)**：打开网址后点击菜单中的 **“安装应用” (Install app)** 或顶部 `Install App` 按钮。
-- **Podcast 客户端**：点击网页右上角的 `RSS Feed` 复制当前版本对应的 Podcast RSS（Quick 版为 `https://<your-project-id>.web.app/feed.xml`，Commute 加长版为 `https://<your-project-id>.web.app/feed-commute.xml`），添加到 Apple Podcasts、Overcast 或 Pocket Casts 即可自动同步每日更新（仅保留最近 15 天）。
+- **Podcast 客户端**：点击网页右上角的 `RSS Feed` 复制当前版本对应的 Podcast RSS（Quick 版为 `https://<your-project-id>.web.app/feed.xml`，Deep Dive 加长版为 `https://<your-project-id>.web.app/feed-deep.xml`），添加到 Apple Podcasts、Overcast 或 Pocket Casts 即可自动同步每日更新（仅保留最近 15 天）。
