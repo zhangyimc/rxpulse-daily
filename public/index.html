@@ -53,9 +53,6 @@
           <button id="installBtn" class="btn btn-ghost hidden" type="button" title="Install Web App">
             Install App
           </button>
-          <button id="copyRssBtn" class="btn btn-ghost" type="button" title="Copy Podcast RSS URL">
-            Copy RSS
-          </button>
           <button
             id="themeToggleBtn"
             class="btn btn-icon"
@@ -206,8 +203,23 @@
             <p class="archive-hint">
               Rolling 15-day archive. Listen on mobile: open in Safari/Chrome and tap
               <strong>Add to Home Screen</strong>, or subscribe via
-              <a href="/feed.xml" target="_blank" rel="noopener">Quick RSS (5 min)</a> &middot;
-              <a href="/feed-deep.xml" target="_blank" rel="noopener">Deep Dive RSS (15 min)</a>.
+              <a
+                href="/feed.xml"
+                class="rss-copy-link"
+                data-rss-edition="quick"
+                data-rss-label="Quick Briefing (5 min)"
+                title="Copy Quick Briefing RSS URL for your podcast app"
+                >Quick RSS (5 min)</a
+              >
+              &middot;
+              <a
+                href="/feed-deep.xml"
+                class="rss-copy-link"
+                data-rss-edition="deep"
+                data-rss-label="Deep Dive (15 min)"
+                title="Copy Deep Dive RSS URL for your podcast app"
+                >Deep Dive RSS (15 min)</a
+              >.
             </p>
             <div id="archiveList" class="archive-list"></div>
           </div>
