@@ -277,7 +277,7 @@ Instructions:
 }
 
 /**
- * Generate the longer ~15-minute Commute Deep Dive script ("NPR Up First" style)
+ * Generate the longer ~15-minute Deep Dive script ("NPR Up First" style)
  * expanding on today's curated stories and candidate feed context.
  * @param {object} params
  * @returns {Promise<{ deepScript: string }>}
@@ -309,7 +309,7 @@ export async function generateDeepDiveScript({
     .join('\n\n');
   const formattedDate = formatBroadcastDate(dateStr);
 
-  const prompt = `You are the host and senior medical technology editor of "RxPulse Daily", producing the extended "Commute Edition" — an in-depth ~15-minute morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine, styled like NPR's "Up First" for listeners driving to the office.
+  const prompt = `You are the host and senior medical technology editor of "RxPulse Daily", producing the extended "Deep Dive Edition" — an in-depth ~15-minute morning audio briefing on Artificial Intelligence in Pharmaceuticals, Biotech, Healthcare, and Clinical Medicine, styled like NPR's "Up First".
 
 Date of broadcast: ${formattedDate} (ISO: ${dateStr})
 Episode headline: ${briefing.title}
@@ -323,10 +323,10 @@ ${formattedArticles}
 
 Instructions:
 Produce a valid JSON object with a single field "deepScript": a complete, engaging single-host broadcast script of roughly 2,150 to 2,400 words (about 15 minutes spoken at a relaxed conversational pace), organized into clear segments:
-1. Opening & Roadmap: Warm morning greeting tailored for the commute, naming RxPulse Daily Commute Edition and the exact date (${formattedDate}) — use that exact day of the week and date — plus a brief roadmap of the stories ahead.
+1. Opening & Roadmap: Warm morning greeting naming RxPulse Daily Deep Dive and the exact date (${formattedDate}) — use that exact day of the week and date — plus a brief roadmap of the stories ahead.
 2. Deep Dives on the Top Stories: Spend rich, thoughtful airtime on the flagship stories in the lineup above. Unpack what actually happened, the scientific, clinical, or operational mechanics behind each development, and why pharma R&D teams, regulators, hospitals, or investors care. Connect dots across stories in broader industry context (FDA expectations, workflow adoption, clinical validation hurdles, capital allocation) without fabricating numbers or facts.
-3. Extended Lineup & Rapid-Fire Radar: Cover the remaining curated highlights with clear transitions, then include a brisk "Rapid-Fire Radar" segment rounding up 2 to 3 additional notable stories from the candidate source list above so longer commuters get complete coverage of the morning's AI-in-medicine landscape.
-4. Synthesis & Sign-Off: Sound like an experienced public-radio host speaking to a smart colleague in the car — natural contractions, rhetorical questions, unhurried pacing. Close with a concise big-picture takeaway and a warm sign-off inviting listeners back tomorrow.
+3. Extended Lineup & Rapid-Fire Radar: Cover the remaining curated highlights with clear transitions, then include a brisk "Rapid-Fire Radar" segment rounding up 2 to 3 additional notable stories from the candidate source list above so listeners who want deeper context get complete coverage of the morning's AI-in-medicine landscape.
+4. Synthesis & Sign-Off: Sound like an experienced public-radio host speaking to a smart colleague — natural contractions, rhetorical questions, unhurried pacing. Close with a concise big-picture takeaway and a warm sign-off inviting listeners back tomorrow.
 5. STRICT RULES FOR SCRIPT: Plain spoken prose only with natural paragraph breaks. NO markdown, NO asterisks, NO bullet points, NO headings, NO sound-effect tags, and NO spoken URLs or "https://". Ground every factual claim strictly in the provided articles and highlights.`;
 
   const body = {
