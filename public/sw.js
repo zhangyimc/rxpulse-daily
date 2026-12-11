@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rxpulse-shell-v1';
+const CACHE_NAME = 'rxpulse-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -41,8 +41,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for dynamic briefing data and RSS feed
-  if (url.pathname === '/data/episodes.json' || url.pathname === '/feed.xml') {
+  // Network-first for dynamic briefing data and RSS feeds
+  if (
+    url.pathname === '/data/episodes.json' ||
+    url.pathname === '/feed.xml' ||
+    url.pathname === '/feed-commute.xml'
+  ) {
     event.respondWith(
       fetch(request)
         .then((res) => {
