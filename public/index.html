@@ -18,17 +18,17 @@
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="RxPulse Daily — Quick Briefing (5 min)"
+      title="RxPulse Daily — Quick Briefing"
       href="/feed.xml"
     />
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="RxPulse Daily — Deep Dive (15 min)"
+      title="RxPulse Daily — Deep Dive"
       href="/feed-deep.xml"
     />
     <title>RxPulse Daily — AI in Pharma &amp; Medicine Briefing</title>
-    <link rel="stylesheet" href="/styles.css?v=20261211" />
+    <link rel="stylesheet" href="/styles.css?v=20261211b" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WNN3Y6JHSF"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -85,7 +85,7 @@
                 aria-pressed="true"
               >
                 <span class="edition-name">Quick Briefing</span>
-                <span id="quickDurationTag" class="edition-dur">~5 min</span>
+                <span id="quickDurationTag" class="edition-dur">Short edition</span>
               </button>
               <button
                 id="editionDeepBtn"
@@ -95,7 +95,7 @@
                 aria-pressed="false"
               >
                 <span class="edition-name">Deep Dive</span>
-                <span id="deepDurationTag" class="edition-dur">~15 min</span>
+                <span id="deepDurationTag" class="edition-dur">Extended edition</span>
               </button>
             </div>
 
@@ -207,18 +207,18 @@
                 href="/feed.xml"
                 class="rss-copy-link"
                 data-rss-edition="quick"
-                data-rss-label="Quick Briefing (5 min)"
+                data-rss-label="Quick Briefing"
                 title="Copy Quick Briefing RSS URL for your podcast app"
-                >Quick RSS (5 min)</a
+                >Quick RSS</a
               >
               &middot;
               <a
                 href="/feed-deep.xml"
                 class="rss-copy-link"
                 data-rss-edition="deep"
-                data-rss-label="Deep Dive (15 min)"
+                data-rss-label="Deep Dive"
                 title="Copy Deep Dive RSS URL for your podcast app"
-                >Deep Dive RSS (15 min)</a
+                >Deep Dive RSS</a
               >.
             </p>
             <div id="archiveList" class="archive-list"></div>
@@ -229,6 +229,6 @@
 
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-    <script type="module" src="/app.js?v=20261211"></script>
+    <script type="module" src="/app.js?v=20261211b"></script>
   </body>
 </html>
