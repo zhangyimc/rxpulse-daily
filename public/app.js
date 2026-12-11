@@ -79,6 +79,21 @@ function trackEvent(eventName, params = {}) {
   }
 }
 
+function formatEpisodeDate(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return '';
+  const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return dateStr;
+  const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+}
+
 function formatTime(seconds) {
   const s = Math.max(0, Math.floor(seconds || 0));
   const mins = Math.floor(s / 60);
@@ -271,7 +286,7 @@ function startSpeechFallback(startFromIndex = 0) {
 function setupMediaSession(ep) {
   if (!('mediaSession' in navigator) || !ep) return;
   const ed = getEditionFields(ep);
-  const editionTag = ed.edition === 'deep' ? 'Commute 15m' : 'Quick 5m';
+  const editionTag = ed.edition === 'deep' ? 'Deep Dive' : 'Quick Briefing';
   navigator.mediaSession.metadata = new MediaMetadata({
     title: `${ep.title} · ${editionTag}`,
     artist: 'RxPulse Daily',
@@ -364,19 +379,24 @@ function renderHighlights(highlights = []) {
 
     const h3 = document.createElement('h3');
     h3.className = 'story-title';
-    const link = document.createElement('a');
-    link.href = item.url || '#';
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = item.title;
-    link.addEventListener('click', () => {
-      trackEvent('open_story', {
-        episode_id: state.currentEpisode?.id || '',
-        story_source: item.source || '',
-        story_category: item.category || '',
+    const hasValidUrl = typeof item.url === 'string' && /^https?:\/\//i.test(item.url);
+    if (hasValidUrl) {
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.title;
+      link.addEventListener('click', () => {
+        trackEvent('open_story', {
+          episode_id: state.currentEpisode?.id || '',
+          story_source: item.source || '',
+          story_category: item.category || '',
+        });
       });
-    });
-    h3.appendChild(link);
+      h3.appendChild(link);
+    } else {
+      h3.textContent = item.title || '';
+    }
 
     const takeaway = document.createElement('p');
     takeaway.className = 'story-takeaway';
@@ -416,13 +436,13 @@ function renderArchive() {
     top.className = 'archive-item-top';
 
     const dateSpan = document.createElement('span');
-    dateSpan.textContent = ep.date;
+    dateSpan.textContent = formatEpisodeDate(ep.date);
 
     const activeEd = hasDeepEdition(ep) && state.activeEdition === 'deep' ? 'deep' : 'quick';
     const prog = getSavedProgress(progressMap, ep.id, activeEd);
     const baseDurLabel =
       ep.deepDurationSeconds > 0
-        ? `${formatTime(ep.durationSeconds || 0)} · Commute ${formatTime(ep.deepDurationSeconds)}`
+        ? `${formatTime(ep.durationSeconds || 0)} · Deep Dive ${formatTime(ep.deepDurationSeconds)}`
         : formatTime(ep.durationSeconds || 0);
     const activeDurLabel = formatTime(
       (activeEd === 'deep' ? ep.deepDurationSeconds : ep.durationSeconds) || 0
@@ -468,7 +488,7 @@ function updateEditionSwitchUI(ep, activeEdition) {
       ? ep?.deepDurationSeconds > 0
         ? formatTime(ep.deepDurationSeconds)
         : '~15 min'
-      : 'Quick only';
+      : 'Not available';
   }
 }
 
@@ -488,12 +508,9 @@ function selectEpisode(episodeId, { autoplay = false, edition = null } = {}) {
   const ed = getEditionFields(ep, activeEdition);
   updateEditionSwitchUI(ep, activeEdition);
 
-  els.episodeDateBadge.textContent = ep.date;
-  els.audioModeBadge.textContent = ed.audioUrl
-    ? activeEdition === 'deep'
-      ? 'Commute 15m · Studio'
-      : 'Quick 5m · Studio'
-    : 'Browser Voice Preview';
+  els.episodeDateBadge.textContent = formatEpisodeDate(ep.date);
+  els.audioModeBadge.textContent = 'Browser Voice Preview';
+  els.audioModeBadge.classList.toggle('hidden', Boolean(ed.audioUrl));
   els.demoBanner.classList.toggle('hidden', !ep.isDemo);
   els.episodeTitle.textContent = ep.title;
   els.episodeSummary.textContent = ep.summary;
@@ -530,7 +547,7 @@ function switchEdition(nextEdition) {
   const normalized = nextEdition === 'deep' ? 'deep' : 'quick';
   const ep = state.currentEpisode;
   if (normalized === 'deep' && ep && !hasDeepEdition(ep)) {
-    showToast('Commute Deep Dive is available starting with new episodes.');
+    showToast('Deep Dive is available starting with new episodes.');
     return;
   }
 
@@ -651,7 +668,7 @@ function bindEvents() {
 
   els.copyRssBtn.addEventListener('click', async () => {
     const isDeep = state.activeEdition === 'deep';
-    const feedPath = isDeep ? '/feed-commute.xml' : '/feed.xml';
+    const feedPath = isDeep ? '/feed-deep.xml' : '/feed.xml';
     const rssUrl = `${window.location.origin}${feedPath}`;
     trackEvent('copy_rss', {
       episode_id: state.currentEpisode?.id || '',
@@ -661,7 +678,7 @@ function bindEvents() {
       await navigator.clipboard.writeText(rssUrl);
       showToast(
         isDeep
-          ? 'Copied Commute (15 min) RSS URL to clipboard'
+          ? 'Copied Deep Dive (15 min) RSS URL to clipboard'
           : 'Copied Quick Briefing (5 min) RSS URL to clipboard'
       );
     } catch {
