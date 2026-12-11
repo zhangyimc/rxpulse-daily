@@ -2,8 +2,12 @@ name: Daily RxPulse Briefing
 
 on:
   schedule:
-    - cron: '17 10 * * *' # 05:17 EST / 06:17 EDT primary daily run (off-peak minute)
-    - cron: '37 11 * * *' # 06:37 EST / 07:37 EDT automatic backup check (skips if already published)
+    # 05:17 EST / 06:17 EDT primary daily run (off-peak minute)
+    - cron: '17 10 * * *'
+    # 06:37 EST / 07:37 EDT first automatic backup check (skips if already published)
+    - cron: '37 11 * * *'
+    # 08:23 EST / 09:23 EDT second automatic backup check (skips if already published)
+    - cron: '23 13 * * *'
   workflow_dispatch:
     inputs:
       skip_tts:
