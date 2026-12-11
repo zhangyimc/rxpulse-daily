@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>RxPulse Daily — Deep Dive (AI in Pharma &amp; Medicine)</title>
+    <link>https://rxpulse-daily-123.web.app</link>
+    <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
+    <description>Extended ~15-minute morning deep-dive audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 11 Dec 2026 07:00:00 GMT</lastBuildDate>
+    <itunes:author>RxPulse Daily</itunes:author>
+    <itunes:summary>Extended ~15-minute morning deep-dive audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
+    <itunes:category text="Science" />
+    <itunes:category text="Technology" />
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+  </channel>
+</rss>
