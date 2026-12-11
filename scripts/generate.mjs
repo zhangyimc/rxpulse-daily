@@ -3,7 +3,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { concatPcmWithSilence, encodeAudioFile } from './lib/audio.mjs';
-import { generateBriefingScript, synthesizeSpeechChunks } from './lib/gemini.mjs';
+import {
+  generateBriefingScript,
+  generateDeepDiveScript,
+  synthesizeSpeechChunks,
+} from './lib/gemini.mjs';
 import { generatePodcastRss } from './lib/podcast-rss.mjs';
 import { fetchDailyNews } from './lib/rss.mjs';
 import { loadEpisodes, pruneOldAudioFiles, saveEpisodes, upsertEpisode } from './lib/storage.mjs';
@@ -41,16 +45,18 @@ function parseArgs(argv) {
     date: new Date().toISOString().slice(0, 10),
     dryRun: false,
     skipTts: false,
+    skipDeep: false,
     force: false,
     mock: false,
     revoiceDates: [],
     outDir: path.join(PROJECT_ROOT, 'public'),
-    maxEpisodes: Number.parseInt(process.env.MAX_EPISODES || '30', 10) || 30,
+    maxEpisodes: Number.parseInt(process.env.MAX_EPISODES || '15', 10) || 15,
   };
 
   for (const arg of argv) {
     if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--skip-tts') opts.skipTts = true;
+    else if (arg === '--skip-deep') opts.skipDeep = true;
     else if (arg === '--force') opts.force = true;
     else if (arg === '--mock') opts.mock = true;
     else if (arg.startsWith('--date=')) opts.date = arg.slice('--date='.length);
@@ -81,11 +87,15 @@ function parseArgs(argv) {
 export function shouldSkipExistingEpisode(
   episodes,
   dateStr,
-  { force = false, skipTts = false } = {}
+  { force = false, skipTts = false, skipDeep = false } = {}
 ) {
   if (force || !Array.isArray(episodes)) return null;
   const match = episodes.find(
-    (ep) => ep && ep.id === dateStr && !ep.isDemo && (skipTts || Boolean(ep.audioUrl))
+    (ep) =>
+      ep &&
+      ep.id === dateStr &&
+      !ep.isDemo &&
+      (skipTts || (Boolean(ep.audioUrl) && (skipDeep || Boolean(ep.deepAudioUrl))))
   );
   return match || null;
 }
@@ -171,6 +181,50 @@ function createMockBriefing(dateStr, articles) {
     highlights,
     script,
   };
+}
+
+function createMockDeepScript(dateStr, briefing) {
+  const storySegments = (briefing.highlights || []).map(
+    (h, idx) =>
+      `Story ${idx + 1} examines ${h.title}, reported by ${h.source} in the ${h.category} beat. ${h.takeaway} For biopharma R&D leaders and hospital informatics teams, the deeper shift here is how validation standards, data pipelines, and real-world workflows converge when moving from pilot demonstrations to regulated clinical execution.`
+  );
+  return {
+    deepScript: [
+      `Good morning, and welcome to the RxPulse Daily Commute Edition for ${dateStr}. If you have a longer drive ahead today, settle in as we go beneath the headlines across AI drug discovery, clinical trial design, regulation, and hospital deployment.`,
+      ...storySegments,
+      `Pulling today's threads together, the common theme is operational maturity: models are increasingly judged not just by benchmark accuracy, but by reproducibility in clinical and regulatory settings. Thanks for spending your commute with RxPulse Daily, and we'll be back tomorrow morning.`,
+    ].join('\n\n'),
+  };
+}
+
+async function writeAllPodcastFeeds({ episodes, siteUrl, outDir }) {
+  const quickRssPath = path.join(outDir, 'feed.xml');
+  const commuteRssPath = path.join(outDir, 'feed-commute.xml');
+
+  const quickXml = generatePodcastRss({
+    episodes,
+    siteUrl,
+  });
+  const commuteXml = generatePodcastRss({
+    episodes,
+    siteUrl,
+    title: 'RxPulse Daily — Commute Edition (AI in Pharma & Medicine)',
+    description:
+      'Extended ~15-minute morning deep-dive audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.',
+    audioField: 'deepAudioUrl',
+    sizeField: 'deepAudioSizeBytes',
+    mimeField: 'deepAudioMimeType',
+    durationField: 'deepDurationSeconds',
+    feedPath: '/feed-commute.xml',
+    guidSuffix: '-commute',
+    episodeQuerySuffix: '&edition=deep',
+  });
+
+  await Promise.all([
+    fs.writeFile(quickRssPath, quickXml, 'utf8'),
+    fs.writeFile(commuteRssPath, commuteXml, 'utf8'),
+  ]);
+  return { quickRssPath, commuteRssPath };
 }
 
 function createSyntheticTonePcm(sampleRate = 24000, durationSec = 1.6) {
@@ -283,6 +337,30 @@ export async function runGenerate(argv = process.argv.slice(2)) {
       ep.audioMimeType = audioMeta.mimeType;
       ep.audioSizeBytes = audioMeta.sizeBytes;
       ep.durationSeconds = audioMeta.durationSeconds;
+
+      if (ep.deepScript && !opts.skipDeep) {
+        if (!opts.mock) {
+          console.log(
+            '[rxpulse] Waiting 22s before Commute Deep Dive revoice to stay within Gemini TTS 3-RPM free tier...'
+          );
+          await new Promise((resolve) => setTimeout(resolve, 22000));
+        }
+        const deepBaseName = nextAudioBaseName(`${ep.date || targetDate}-deep`, ep.deepAudioUrl);
+        console.log(`[rxpulse] Re-synthesizing Commute audio for ${targetDate} -> ${deepBaseName}`);
+        const deepAudioMeta = await synthesizeAndEncodeAudio({
+          apiKey,
+          script: ep.deepScript,
+          ttsModel,
+          ttsVoice,
+          episodesDir,
+          baseName: deepBaseName,
+          mock: opts.mock,
+        });
+        ep.deepAudioUrl = `/episodes/${deepAudioMeta.filename}`;
+        ep.deepAudioMimeType = deepAudioMeta.mimeType;
+        ep.deepAudioSizeBytes = deepAudioMeta.sizeBytes;
+        ep.deepDurationSeconds = deepAudioMeta.durationSeconds;
+      }
       revoicedIds.push(targetDate);
     }
 
@@ -295,11 +373,11 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     if (removedAudio.length > 0) {
       console.log(`[rxpulse] Pruned old audio files: ${removedAudio.join(', ')}`);
     }
-    const rssXml = generatePodcastRss({
+    await writeAllPodcastFeeds({
       episodes: manifest.episodes,
       siteUrl: activeSiteUrl,
+      outDir: opts.outDir,
     });
-    await fs.writeFile(feedXmlPath, rssXml, 'utf8');
     console.log(`[rxpulse] Revoiced ${revoicedIds.length} episode(s): ${revoicedIds.join(', ')}`);
     return { revoiced: revoicedIds };
   }
@@ -309,6 +387,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     const alreadyExists = shouldSkipExistingEpisode(existingEarly.episodes, opts.date, {
       force: opts.force,
       skipTts: opts.skipTts,
+      skipDeep: opts.skipDeep,
     });
     if (alreadyExists) {
       console.log(
@@ -355,14 +434,38 @@ export async function runGenerate(argv = process.argv.slice(2)) {
 
   console.log(`[rxpulse] Briefing title: "${briefing.title}" (${briefing.highlights.length} highlights)`);
 
+  let deepBriefing = null;
+  if (!opts.skipDeep) {
+    if (opts.mock) {
+      deepBriefing = createMockDeepScript(opts.date, briefing);
+    } else {
+      deepBriefing = await generateDeepDiveScript({
+        apiKey,
+        articles,
+        briefing,
+        dateStr: opts.date,
+        model: textModel,
+      });
+    }
+    const deepWords = deepBriefing.deepScript.split(/\s+/).filter(Boolean).length;
+    console.log(`[rxpulse] Commute Deep Dive script ready (~${deepWords} words).`);
+  } else {
+    console.log('[rxpulse] Skipping Commute Deep Dive generation (--skip-deep).');
+  }
+
   if (opts.dryRun) {
-    console.log('\n--- DRY RUN SCRIPT PREVIEW ---\n');
+    console.log('\n--- DRY RUN QUICK SCRIPT PREVIEW ---\n');
     console.log(briefing.script);
+    if (deepBriefing?.deepScript) {
+      console.log('\n--- DRY RUN COMMUTE SCRIPT PREVIEW ---\n');
+      console.log(deepBriefing.deepScript);
+    }
     console.log('\n--- END PREVIEW ---\n');
-    return { dryRun: true, briefing, rssStats };
+    return { dryRun: true, briefing, deepBriefing, rssStats };
   }
 
   let audioMeta = null;
+  let deepAudioMeta = null;
   if (!opts.skipTts) {
     audioMeta = await synthesizeAndEncodeAudio({
       apiKey,
@@ -373,11 +476,31 @@ export async function runGenerate(argv = process.argv.slice(2)) {
       baseName: opts.date,
       mock: opts.mock,
     });
+
+    if (!opts.skipDeep && deepBriefing?.deepScript) {
+      if (!opts.mock) {
+        console.log(
+          '[rxpulse] Waiting 22s before Commute Deep Dive TTS to stay within Gemini TTS 3-RPM free tier...'
+        );
+        await new Promise((resolve) => setTimeout(resolve, 22000));
+      }
+      deepAudioMeta = await synthesizeAndEncodeAudio({
+        apiKey,
+        script: deepBriefing.deepScript,
+        ttsModel,
+        ttsVoice,
+        episodesDir,
+        baseName: `${opts.date}-deep`,
+        mock: opts.mock,
+      });
+    }
   } else {
     console.log('[rxpulse] Skipping TTS audio synthesis (--skip-tts).');
   }
 
   const wordCount = briefing.script.split(/\s+/).filter(Boolean).length;
+  const deepScript = deepBriefing?.deepScript || null;
+  const deepWordCount = deepScript ? deepScript.split(/\s+/).filter(Boolean).length : 0;
   const newEpisode = {
     id: opts.date,
     date: opts.date,
@@ -388,8 +511,17 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     audioMimeType: audioMeta ? audioMeta.mimeType : null,
     audioSizeBytes: audioMeta ? audioMeta.sizeBytes : 0,
     durationSeconds: audioMeta ? audioMeta.durationSeconds : Math.round((wordCount / 150) * 60),
+    deepAudioUrl: deepAudioMeta ? `/episodes/${deepAudioMeta.filename}` : null,
+    deepAudioMimeType: deepAudioMeta ? deepAudioMeta.mimeType : null,
+    deepAudioSizeBytes: deepAudioMeta ? deepAudioMeta.sizeBytes : 0,
+    deepDurationSeconds: deepAudioMeta
+      ? deepAudioMeta.durationSeconds
+      : deepWordCount > 0
+        ? Math.round((deepWordCount / 150) * 60)
+        : 0,
     highlights: briefing.highlights,
     script: briefing.script,
+    deepScript,
     isDemo: false,
   };
 
@@ -407,14 +539,16 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     console.log(`[rxpulse] Pruned old audio files: ${removedAudio.join(', ')}`);
   }
 
-  const rssXml = generatePodcastRss({
+  const { quickRssPath, commuteRssPath } = await writeAllPodcastFeeds({
     episodes: updatedEpisodes,
     siteUrl,
+    outDir: opts.outDir,
   });
-  await fs.writeFile(feedXmlPath, rssXml, 'utf8');
 
-  console.log(`[rxpulse] Updated ${episodesJsonPath} (${updatedEpisodes.length} episode(s)) and ${feedXmlPath}`);
-  return { episode: newEpisode, episodesCount: updatedEpisodes.length, audioMeta };
+  console.log(
+    `[rxpulse] Updated ${episodesJsonPath} (${updatedEpisodes.length} episode(s)), ${quickRssPath}, and ${commuteRssPath}`
+  );
+  return { episode: newEpisode, episodesCount: updatedEpisodes.length, audioMeta, deepAudioMeta };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
