@@ -254,12 +254,12 @@ test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV str
     assert.ok(chunk.length <= 250);
   }
 
-  // Verify default 3800-char ceiling keeps 5 x 3200-char paragraphs as 5 chunks
-  const largeScript = Array.from({ length: 5 }, () => 'A'.repeat(3200)).join('\n\n');
+  // Verify default 1800-char ceiling keeps 5 x 1500-char paragraphs as 5 chunks
+  const largeScript = Array.from({ length: 5 }, () => 'A'.repeat(1500)).join('\n\n');
   const defaultChunks = splitScriptForTts(largeScript);
   assert.equal(defaultChunks.length, 5);
   for (const chunk of defaultChunks) {
-    assert.ok(chunk.length <= 3800);
+    assert.ok(chunk.length <= 1800);
   }
 
   const rawPcm = Buffer.from([1, 2, 3, 4, 5, 6]);
@@ -329,6 +329,50 @@ test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404 and sends 
   assert.equal(result.sampleRate, 24000);
   assert.equal(result.chunks.length, 1);
   assert.deepEqual(result.chunks[0], samplePcm);
+});
+
+test('synthesizeSpeechChunks retries a chunk once if finishReason is not STOP', async () => {
+  const truncatedPcm = Buffer.from([1, 2, 3, 4]);
+  const cleanPcm = Buffer.from([5, 6, 7, 8]);
+  let attempts = 0;
+
+  const mockFetch = async () => {
+    attempts += 1;
+    const isFirst = attempts === 1;
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            finishReason: isFirst ? 'OTHER' : 'STOP',
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: 'audio/L16;rate=24000',
+                    data: (isFirst ? truncatedPcm : cleanPcm).toString('base64'),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const result = await synthesizeSpeechChunks({
+    apiKey: 'test-key',
+    script: 'Single clean test paragraph.',
+    model: 'gemini-3.8-flash-tts',
+    voice: 'Sulafat',
+    fetchImpl: mockFetch,
+    delayMs: 0,
+  });
+
+  assert.equal(attempts, 2);
+  assert.equal(result.chunks.length, 1);
+  assert.deepEqual(result.chunks[0], cleanPcm);
 });
 
 test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () => {
