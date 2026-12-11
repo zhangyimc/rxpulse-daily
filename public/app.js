@@ -2,11 +2,26 @@ const STORAGE_KEYS = {
   theme: 'rxpulse_theme_v1',
   rate: 'rxpulse_rate_v1',
   progress: 'rxpulse_progress_v1',
+  edition: 'rxpulse_edition_v1',
 };
+
+function getInitialPreferredEdition() {
+  try {
+    const param = new URLSearchParams(window.location.search).get('edition');
+    if (param === 'deep' || param === 'quick') return param;
+    const saved = localStorage.getItem(STORAGE_KEYS.edition);
+    if (saved === 'deep' || saved === 'quick') return saved;
+  } catch {
+    // Ignore storage/URL errors
+  }
+  return 'quick';
+}
 
 const state = {
   episodes: [],
   currentEpisode: null,
+  preferredEdition: getInitialPreferredEdition(),
+  activeEdition: 'quick',
   isPlaying: false,
   rate: Number.parseFloat(localStorage.getItem(STORAGE_KEYS.rate) || '1') || 1,
   deferredInstallPrompt: null,
@@ -29,6 +44,10 @@ const els = {
   audioModeBadge: document.getElementById('audioModeBadge'),
   episodeTitle: document.getElementById('episodeTitle'),
   episodeSummary: document.getElementById('episodeSummary'),
+  editionQuickBtn: document.getElementById('editionQuickBtn'),
+  editionDeepBtn: document.getElementById('editionDeepBtn'),
+  quickDurationTag: document.getElementById('quickDurationTag'),
+  deepDurationTag: document.getElementById('deepDurationTag'),
   demoBanner: document.getElementById('demoBanner'),
   seekSlider: document.getElementById('seekSlider'),
   elapsedTime: document.getElementById('elapsedTime'),
@@ -76,6 +95,42 @@ function showToast(message) {
   }, 2600);
 }
 
+function hasDeepEdition(ep) {
+  return Boolean(ep && (ep.deepAudioUrl || ep.deepScript));
+}
+
+function getEditionFields(ep, edition = state.activeEdition) {
+  if (!ep) {
+    return { edition: 'quick', audioUrl: null, durationSeconds: 0, script: '' };
+  }
+  const resolved = edition === 'deep' && hasDeepEdition(ep) ? 'deep' : 'quick';
+  if (resolved === 'deep') {
+    return {
+      edition: 'deep',
+      audioUrl: ep.deepAudioUrl || null,
+      durationSeconds: ep.deepDurationSeconds || 0,
+      script: ep.deepScript || ep.script || '',
+    };
+  }
+  return {
+    edition: 'quick',
+    audioUrl: ep.audioUrl || null,
+    durationSeconds: ep.durationSeconds || 0,
+    script: ep.script || '',
+  };
+}
+
+function progressKey(episodeId, edition = state.activeEdition) {
+  return `${episodeId}:${edition}`;
+}
+
+function getSavedProgress(progressMap, episodeId, edition = state.activeEdition) {
+  return (
+    progressMap[progressKey(episodeId, edition)] ||
+    (edition === 'quick' ? progressMap[episodeId] : null)
+  );
+}
+
 function loadProgressMap() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEYS.progress) || '{}');
@@ -84,10 +139,10 @@ function loadProgressMap() {
   }
 }
 
-function saveEpisodeProgress(id, seconds, duration) {
+function saveEpisodeProgress(id, seconds, duration, edition = state.activeEdition) {
   if (!id || !Number.isFinite(seconds)) return;
   const map = loadProgressMap();
-  map[id] = {
+  map[progressKey(id, edition)] = {
     seconds: Math.floor(seconds),
     duration: Math.floor(duration || 0),
     updatedAt: Date.now(),
@@ -148,9 +203,10 @@ function speakSegmentAt(index) {
 
   const ep = state.currentEpisode;
   if (!ep || index >= state.speech.segments.length) {
+    const ed = getEditionFields(ep);
     stopSpeechFallback();
     updatePlayButton(false);
-    state.speech.elapsedApprox = ep?.durationSeconds || 0;
+    state.speech.elapsedApprox = ed.durationSeconds || 0;
     els.seekSlider.value = String(state.speech.elapsedApprox);
     els.elapsedTime.textContent = formatTime(state.speech.elapsedApprox);
     return;
@@ -176,9 +232,10 @@ function speakSegmentAt(index) {
 function startSpeechFallback(startFromIndex = 0) {
   const ep = state.currentEpisode;
   if (!ep) return;
+  const ed = getEditionFields(ep);
   stopSpeechFallback();
 
-  const segments = ep.script
+  const segments = ed.script
     .split(/\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -187,7 +244,7 @@ function startSpeechFallback(startFromIndex = 0) {
   state.speech.active = true;
   state.speech.paused = false;
 
-  const totalDur = ep.durationSeconds || Math.max(60, segments.length * 35);
+  const totalDur = ed.durationSeconds || Math.max(60, segments.length * 35);
   state.speech.elapsedApprox = Math.round((startFromIndex / Math.max(1, segments.length)) * totalDur);
 
   clearInterval(state.speech.timerId);
@@ -197,7 +254,7 @@ function startSpeechFallback(startFromIndex = 0) {
       els.seekSlider.max = String(totalDur);
       els.seekSlider.value = String(Math.floor(state.speech.elapsedApprox));
       els.elapsedTime.textContent = formatTime(state.speech.elapsedApprox);
-      saveEpisodeProgress(ep.id, state.speech.elapsedApprox, totalDur);
+      saveEpisodeProgress(ep.id, state.speech.elapsedApprox, totalDur, ed.edition);
     }
   }, 1000);
 
@@ -205,6 +262,7 @@ function startSpeechFallback(startFromIndex = 0) {
   trackEvent('play_briefing', {
     episode_id: ep.id,
     episode_title: ep.title,
+    edition: ed.edition,
     audio_mode: 'browser_voice',
   });
   speakSegmentAt(startFromIndex);
@@ -212,8 +270,10 @@ function startSpeechFallback(startFromIndex = 0) {
 
 function setupMediaSession(ep) {
   if (!('mediaSession' in navigator) || !ep) return;
+  const ed = getEditionFields(ep);
+  const editionTag = ed.edition === 'deep' ? 'Commute 15m' : 'Quick 5m';
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: ep.title,
+    title: `${ep.title} · ${editionTag}`,
     artist: 'RxPulse Daily',
     album: `AI in Pharma & Medicine · ${ep.date}`,
     artwork: [{ src: '/icons/icon.svg', sizes: '512x512', type: 'image/svg+xml' }],
@@ -224,7 +284,7 @@ function setupMediaSession(ep) {
   navigator.mediaSession.setActionHandler('seekbackward', () => seekBy(-15));
   navigator.mediaSession.setActionHandler('seekforward', () => seekBy(30));
   navigator.mediaSession.setActionHandler('seekto', (details) => {
-    if (ep.audioUrl && Number.isFinite(details.seekTime)) {
+    if (ed.audioUrl && Number.isFinite(details.seekTime)) {
       els.audioEl.currentTime = details.seekTime;
     }
   });
@@ -233,9 +293,10 @@ function setupMediaSession(ep) {
 function togglePlayback(forcePlay) {
   const ep = state.currentEpisode;
   if (!ep) return;
+  const ed = getEditionFields(ep);
   const shouldPlay = typeof forcePlay === 'boolean' ? forcePlay : !state.isPlaying;
 
-  if (ep.audioUrl) {
+  if (ed.audioUrl) {
     if (shouldPlay) {
       els.audioEl.playbackRate = state.rate;
       els.audioEl.play().catch((err) => showToast(`Playback blocked: ${err.message}`));
@@ -264,8 +325,9 @@ function togglePlayback(forcePlay) {
 function seekBy(deltaSeconds) {
   const ep = state.currentEpisode;
   if (!ep) return;
-  if (ep.audioUrl) {
-    const dur = Number.isFinite(els.audioEl.duration) ? els.audioEl.duration : ep.durationSeconds || 0;
+  const ed = getEditionFields(ep);
+  if (ed.audioUrl) {
+    const dur = Number.isFinite(els.audioEl.duration) ? els.audioEl.duration : ed.durationSeconds || 0;
     els.audioEl.currentTime = Math.max(0, Math.min(dur, els.audioEl.currentTime + deltaSeconds));
   } else {
     const deltaSegments = deltaSeconds < 0 ? -1 : 1;
@@ -341,10 +403,11 @@ function renderTranscript(script = '') {
 
 function renderArchive() {
   const progressMap = loadProgressMap();
-  els.archiveCount.textContent = `${state.episodes.length} episode${state.episodes.length === 1 ? '' : 's'}`;
+  const visibleEpisodes = state.episodes.slice(0, 15);
+  els.archiveCount.textContent = `${visibleEpisodes.length} episode${visibleEpisodes.length === 1 ? '' : 's'}`;
   els.archiveList.innerHTML = '';
 
-  for (const ep of state.episodes) {
+  for (const ep of visibleEpisodes) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `archive-item${state.currentEpisode?.id === ep.id ? ' active' : ''}`;
@@ -355,11 +418,18 @@ function renderArchive() {
     const dateSpan = document.createElement('span');
     dateSpan.textContent = ep.date;
 
-    const prog = progressMap[ep.id];
-    const durLabel = formatTime(ep.durationSeconds || 0);
+    const activeEd = hasDeepEdition(ep) && state.activeEdition === 'deep' ? 'deep' : 'quick';
+    const prog = getSavedProgress(progressMap, ep.id, activeEd);
+    const baseDurLabel =
+      ep.deepDurationSeconds > 0
+        ? `${formatTime(ep.durationSeconds || 0)} · Commute ${formatTime(ep.deepDurationSeconds)}`
+        : formatTime(ep.durationSeconds || 0);
+    const activeDurLabel = formatTime(
+      (activeEd === 'deep' ? ep.deepDurationSeconds : ep.durationSeconds) || 0
+    );
     const statusSpan = document.createElement('span');
     statusSpan.textContent =
-      prog && prog.seconds > 5 ? `${formatTime(prog.seconds)} / ${durLabel}` : durLabel;
+      prog && prog.seconds > 5 ? `${formatTime(prog.seconds)} / ${activeDurLabel}` : baseDurLabel;
 
     top.append(dateSpan, statusSpan);
 
@@ -376,7 +446,33 @@ function renderArchive() {
   }
 }
 
-function selectEpisode(episodeId) {
+function updateEditionSwitchUI(ep, activeEdition) {
+  const deepAvailable = hasDeepEdition(ep);
+  if (els.editionQuickBtn) {
+    const isQuick = activeEdition === 'quick';
+    els.editionQuickBtn.classList.toggle('active', isQuick);
+    els.editionQuickBtn.setAttribute('aria-pressed', String(isQuick));
+  }
+  if (els.editionDeepBtn) {
+    const isDeep = activeEdition === 'deep';
+    els.editionDeepBtn.classList.toggle('active', isDeep);
+    els.editionDeepBtn.setAttribute('aria-pressed', String(isDeep));
+    els.editionDeepBtn.disabled = !deepAvailable;
+  }
+  if (els.quickDurationTag) {
+    els.quickDurationTag.textContent =
+      ep?.durationSeconds > 0 ? formatTime(ep.durationSeconds) : '~5 min';
+  }
+  if (els.deepDurationTag) {
+    els.deepDurationTag.textContent = deepAvailable
+      ? ep?.deepDurationSeconds > 0
+        ? formatTime(ep.deepDurationSeconds)
+        : '~15 min'
+      : 'Quick only';
+  }
+}
+
+function selectEpisode(episodeId, { autoplay = false, edition = null } = {}) {
   const ep = state.episodes.find((item) => item.id === episodeId) || state.episodes[0];
   if (!ep) return;
 
@@ -384,24 +480,35 @@ function selectEpisode(episodeId) {
   els.audioEl.pause();
   updatePlayButton(false);
 
+  const desiredEdition = edition || state.preferredEdition;
+  const activeEdition = hasDeepEdition(ep) && desiredEdition === 'deep' ? 'deep' : 'quick';
   state.currentEpisode = ep;
+  state.activeEdition = activeEdition;
+
+  const ed = getEditionFields(ep, activeEdition);
+  updateEditionSwitchUI(ep, activeEdition);
+
   els.episodeDateBadge.textContent = ep.date;
-  els.audioModeBadge.textContent = ep.audioUrl ? 'Studio Audio' : 'Browser Voice Preview';
+  els.audioModeBadge.textContent = ed.audioUrl
+    ? activeEdition === 'deep'
+      ? 'Commute 15m · Studio'
+      : 'Quick 5m · Studio'
+    : 'Browser Voice Preview';
   els.demoBanner.classList.toggle('hidden', !ep.isDemo);
   els.episodeTitle.textContent = ep.title;
   els.episodeSummary.textContent = ep.summary;
 
   const progressMap = loadProgressMap();
-  const savedSeconds = progressMap[ep.id]?.seconds || 0;
-  const estDuration = ep.durationSeconds || 0;
+  const savedSeconds = getSavedProgress(progressMap, ep.id, activeEdition)?.seconds || 0;
+  const estDuration = ed.durationSeconds || 0;
 
   els.seekSlider.max = String(Math.max(1, estDuration));
   els.seekSlider.value = String(Math.min(savedSeconds, estDuration));
   els.elapsedTime.textContent = formatTime(savedSeconds);
   els.durationTime.textContent = formatTime(estDuration);
 
-  if (ep.audioUrl) {
-    els.audioEl.src = ep.audioUrl;
+  if (ed.audioUrl) {
+    els.audioEl.src = ed.audioUrl;
     els.audioEl.currentTime = savedSeconds;
     els.audioEl.playbackRate = state.rate;
   } else {
@@ -410,9 +517,38 @@ function selectEpisode(episodeId) {
   }
 
   renderHighlights(ep.highlights);
-  renderTranscript(ep.script);
+  renderTranscript(ed.script);
   renderArchive();
   setupMediaSession(ep);
+
+  if (autoplay) {
+    togglePlayback(true);
+  }
+}
+
+function switchEdition(nextEdition) {
+  const normalized = nextEdition === 'deep' ? 'deep' : 'quick';
+  const ep = state.currentEpisode;
+  if (normalized === 'deep' && ep && !hasDeepEdition(ep)) {
+    showToast('Commute Deep Dive is available starting with new episodes.');
+    return;
+  }
+
+  state.preferredEdition = normalized;
+  try {
+    localStorage.setItem(STORAGE_KEYS.edition, normalized);
+  } catch {
+    // Ignore storage issues
+  }
+
+  trackEvent('switch_edition', {
+    episode_id: ep?.id || '',
+    edition: normalized,
+  });
+
+  if (!ep || normalized === state.activeEdition) return;
+  const wasPlaying = state.isPlaying;
+  selectEpisode(ep.id, { autoplay: wasPlaying, edition: normalized });
 }
 
 function bindEvents() {
@@ -421,6 +557,9 @@ function bindEvents() {
     applyTheme(current === 'light' ? 'dark' : 'light');
   });
 
+  els.editionQuickBtn?.addEventListener('click', () => switchEdition('quick'));
+  els.editionDeepBtn?.addEventListener('click', () => switchEdition('deep'));
+
   els.playPauseBtn.addEventListener('click', () => togglePlayback());
   els.skipBackBtn.addEventListener('click', () => seekBy(-15));
   els.skipForwardBtn.addEventListener('click', () => seekBy(30));
@@ -428,7 +567,7 @@ function bindEvents() {
   els.seekSlider.addEventListener('input', () => {
     const target = Number.parseFloat(els.seekSlider.value) || 0;
     els.elapsedTime.textContent = formatTime(target);
-    if (state.currentEpisode?.audioUrl) {
+    if (getEditionFields(state.currentEpisode).audioUrl) {
       els.audioEl.currentTime = target;
     }
   });
@@ -451,6 +590,7 @@ function bindEvents() {
       trackEvent('play_briefing', {
         episode_id: state.currentEpisode.id,
         episode_title: state.currentEpisode.title,
+        edition: state.activeEdition,
         audio_mode: 'studio_audio',
       });
     }
@@ -462,8 +602,14 @@ function bindEvents() {
       trackEvent('complete_briefing', {
         episode_id: state.currentEpisode.id,
         episode_title: state.currentEpisode.title,
+        edition: state.activeEdition,
       });
-      saveEpisodeProgress(state.currentEpisode.id, 0, els.audioEl.duration);
+      saveEpisodeProgress(
+        state.currentEpisode.id,
+        0,
+        els.audioEl.duration,
+        state.activeEdition
+      );
       renderArchive();
     }
   });
@@ -476,13 +622,12 @@ function bindEvents() {
   });
   els.audioEl.addEventListener('timeupdate', () => {
     const cur = els.audioEl.currentTime || 0;
-    const dur = Number.isFinite(els.audioEl.duration)
-      ? els.audioEl.duration
-      : state.currentEpisode?.durationSeconds || 0;
+    const ed = getEditionFields(state.currentEpisode);
+    const dur = Number.isFinite(els.audioEl.duration) ? els.audioEl.duration : ed.durationSeconds;
     els.seekSlider.value = String(Math.floor(cur));
     els.elapsedTime.textContent = formatTime(cur);
     if (state.currentEpisode) {
-      saveEpisodeProgress(state.currentEpisode.id, cur, dur);
+      saveEpisodeProgress(state.currentEpisode.id, cur, dur, state.activeEdition);
     }
   });
 
@@ -505,11 +650,20 @@ function bindEvents() {
   });
 
   els.copyRssBtn.addEventListener('click', async () => {
-    const rssUrl = `${window.location.origin}/feed.xml`;
-    trackEvent('copy_rss', { episode_id: state.currentEpisode?.id || '' });
+    const isDeep = state.activeEdition === 'deep';
+    const feedPath = isDeep ? '/feed-commute.xml' : '/feed.xml';
+    const rssUrl = `${window.location.origin}${feedPath}`;
+    trackEvent('copy_rss', {
+      episode_id: state.currentEpisode?.id || '',
+      edition: state.activeEdition,
+    });
     try {
       await navigator.clipboard.writeText(rssUrl);
-      showToast('Copied Podcast RSS URL to clipboard');
+      showToast(
+        isDeep
+          ? 'Copied Commute (15 min) RSS URL to clipboard'
+          : 'Copied Quick Briefing (5 min) RSS URL to clipboard'
+      );
     } catch {
       showToast(`RSS URL: ${rssUrl}`);
     }
