@@ -190,41 +190,41 @@ function createMockDeepScript(dateStr, briefing) {
   );
   return {
     deepScript: [
-      `Good morning, and welcome to the RxPulse Daily Commute Edition for ${dateStr}. If you have a longer drive ahead today, settle in as we go beneath the headlines across AI drug discovery, clinical trial design, regulation, and hospital deployment.`,
+      `Good morning, and welcome to the RxPulse Daily Deep Dive for ${dateStr}. Settle in as we go beneath the headlines across AI drug discovery, clinical trial design, regulation, and hospital deployment.`,
       ...storySegments,
-      `Pulling today's threads together, the common theme is operational maturity: models are increasingly judged not just by benchmark accuracy, but by reproducibility in clinical and regulatory settings. Thanks for spending your commute with RxPulse Daily, and we'll be back tomorrow morning.`,
+      `Pulling today's threads together, the common theme is operational maturity: models are increasingly judged not just by benchmark accuracy, but by reproducibility in clinical and regulatory settings. Thanks for listening to RxPulse Daily, and we'll be back tomorrow morning.`,
     ].join('\n\n'),
   };
 }
 
 async function writeAllPodcastFeeds({ episodes, siteUrl, outDir }) {
   const quickRssPath = path.join(outDir, 'feed.xml');
-  const commuteRssPath = path.join(outDir, 'feed-commute.xml');
+  const deepRssPath = path.join(outDir, 'feed-deep.xml');
 
   const quickXml = generatePodcastRss({
     episodes,
     siteUrl,
   });
-  const commuteXml = generatePodcastRss({
+  const deepXml = generatePodcastRss({
     episodes,
     siteUrl,
-    title: 'RxPulse Daily — Commute Edition (AI in Pharma & Medicine)',
+    title: 'RxPulse Daily — Deep Dive (AI in Pharma & Medicine)',
     description:
       'Extended ~15-minute morning deep-dive audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.',
     audioField: 'deepAudioUrl',
     sizeField: 'deepAudioSizeBytes',
     mimeField: 'deepAudioMimeType',
     durationField: 'deepDurationSeconds',
-    feedPath: '/feed-commute.xml',
-    guidSuffix: '-commute',
+    feedPath: '/feed-deep.xml',
+    guidSuffix: '-deep',
     episodeQuerySuffix: '&edition=deep',
   });
 
   await Promise.all([
     fs.writeFile(quickRssPath, quickXml, 'utf8'),
-    fs.writeFile(commuteRssPath, commuteXml, 'utf8'),
+    fs.writeFile(deepRssPath, deepXml, 'utf8'),
   ]);
-  return { quickRssPath, commuteRssPath };
+  return { quickRssPath, deepRssPath };
 }
 
 function createSyntheticTonePcm(sampleRate = 24000, durationSec = 1.6) {
@@ -341,12 +341,12 @@ export async function runGenerate(argv = process.argv.slice(2)) {
       if (ep.deepScript && !opts.skipDeep) {
         if (!opts.mock) {
           console.log(
-            '[rxpulse] Waiting 22s before Commute Deep Dive revoice to stay within Gemini TTS 3-RPM free tier...'
+            '[rxpulse] Waiting 22s before Deep Dive revoice to stay within Gemini TTS 3-RPM free tier...'
           );
           await new Promise((resolve) => setTimeout(resolve, 22000));
         }
         const deepBaseName = nextAudioBaseName(`${ep.date || targetDate}-deep`, ep.deepAudioUrl);
-        console.log(`[rxpulse] Re-synthesizing Commute audio for ${targetDate} -> ${deepBaseName}`);
+        console.log(`[rxpulse] Re-synthesizing Deep Dive audio for ${targetDate} -> ${deepBaseName}`);
         const deepAudioMeta = await synthesizeAndEncodeAudio({
           apiKey,
           script: ep.deepScript,
@@ -448,16 +448,16 @@ export async function runGenerate(argv = process.argv.slice(2)) {
       });
     }
     const deepWords = deepBriefing.deepScript.split(/\s+/).filter(Boolean).length;
-    console.log(`[rxpulse] Commute Deep Dive script ready (~${deepWords} words).`);
+    console.log(`[rxpulse] Deep Dive script ready (~${deepWords} words).`);
   } else {
-    console.log('[rxpulse] Skipping Commute Deep Dive generation (--skip-deep).');
+    console.log('[rxpulse] Skipping Deep Dive generation (--skip-deep).');
   }
 
   if (opts.dryRun) {
     console.log('\n--- DRY RUN QUICK SCRIPT PREVIEW ---\n');
     console.log(briefing.script);
     if (deepBriefing?.deepScript) {
-      console.log('\n--- DRY RUN COMMUTE SCRIPT PREVIEW ---\n');
+      console.log('\n--- DRY RUN DEEP DIVE SCRIPT PREVIEW ---\n');
       console.log(deepBriefing.deepScript);
     }
     console.log('\n--- END PREVIEW ---\n');
@@ -480,7 +480,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     if (!opts.skipDeep && deepBriefing?.deepScript) {
       if (!opts.mock) {
         console.log(
-          '[rxpulse] Waiting 22s before Commute Deep Dive TTS to stay within Gemini TTS 3-RPM free tier...'
+          '[rxpulse] Waiting 22s before Deep Dive TTS to stay within Gemini TTS 3-RPM free tier...'
         );
         await new Promise((resolve) => setTimeout(resolve, 22000));
       }
@@ -539,14 +539,14 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     console.log(`[rxpulse] Pruned old audio files: ${removedAudio.join(', ')}`);
   }
 
-  const { quickRssPath, commuteRssPath } = await writeAllPodcastFeeds({
+  const { quickRssPath, deepRssPath } = await writeAllPodcastFeeds({
     episodes: updatedEpisodes,
     siteUrl,
     outDir: opts.outDir,
   });
 
   console.log(
-    `[rxpulse] Updated ${episodesJsonPath} (${updatedEpisodes.length} episode(s)), ${quickRssPath}, and ${commuteRssPath}`
+    `[rxpulse] Updated ${episodesJsonPath} (${updatedEpisodes.length} episode(s)), ${quickRssPath}, and ${deepRssPath}`
   );
   return { episode: newEpisode, episodesCount: updatedEpisodes.length, audioMeta, deepAudioMeta };
 }
