@@ -184,7 +184,7 @@ test('upsertEpisode and pruneOldAudioFiles manage rolling 15-day dual-edition ar
   }
 });
 
-test('generatePodcastRss emits valid XML for Quick and Commute editions', () => {
+test('generatePodcastRss emits valid XML for Quick and Deep Dive editions', () => {
   const episodes = [
     {
       id: '2026-12-09',
@@ -222,25 +222,25 @@ test('generatePodcastRss emits valid XML for Quick and Commute editions', () => 
   assert.ok(xml.includes('<itunes:duration>05:05</itunes:duration>'));
   assert.ok(!xml.includes('Text-only episode'));
 
-  const commuteXml = generatePodcastRss({
+  const deepXml = generatePodcastRss({
     siteUrl: 'https://demo.web.app/',
     episodes,
-    title: 'RxPulse Daily — Commute Edition',
+    title: 'RxPulse Daily — Deep Dive',
     audioField: 'deepAudioUrl',
     sizeField: 'deepAudioSizeBytes',
     mimeField: 'deepAudioMimeType',
     durationField: 'deepDurationSeconds',
-    feedPath: '/feed-commute.xml',
-    guidSuffix: '-commute',
+    feedPath: '/feed-deep.xml',
+    guidSuffix: '-deep',
     episodeQuerySuffix: '&edition=deep',
   });
 
-  assert.ok(commuteXml.includes('href="https://demo.web.app/feed-commute.xml"'));
-  assert.ok(commuteXml.includes('url="https://demo.web.app/episodes/2026-12-09-deep.m4a"'));
-  assert.ok(commuteXml.includes('length="456789" type="audio/mp4"'));
-  assert.ok(commuteXml.includes('<itunes:duration>15:05</itunes:duration>'));
-  assert.ok(commuteXml.includes('rxpulse-daily-2026-12-09-commute'));
-  assert.ok(commuteXml.includes('?ep=2026-12-09&amp;edition=deep'));
+  assert.ok(deepXml.includes('href="https://demo.web.app/feed-deep.xml"'));
+  assert.ok(deepXml.includes('url="https://demo.web.app/episodes/2026-12-09-deep.m4a"'));
+  assert.ok(deepXml.includes('length="456789" type="audio/mp4"'));
+  assert.ok(deepXml.includes('<itunes:duration>15:05</itunes:duration>'));
+  assert.ok(deepXml.includes('rxpulse-daily-2026-12-09-deep'));
+  assert.ok(deepXml.includes('?ep=2026-12-09&amp;edition=deep'));
 });
 
 test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV stripping', () => {
@@ -435,9 +435,9 @@ test('End-to-end mock CLI run and HTTP 206 Range preview server', async () => {
 
     const feedXml = await fs.readFile(path.join(tmpPublic, 'feed.xml'), 'utf8');
     assert.ok(feedXml.includes(ep.audioUrl));
-    const commuteFeedXml = await fs.readFile(path.join(tmpPublic, 'feed-commute.xml'), 'utf8');
-    assert.ok(commuteFeedXml.includes(ep.deepAudioUrl));
-    assert.ok(commuteFeedXml.includes('?ep=2026-12-09&amp;edition=deep'));
+    const deepFeedXml = await fs.readFile(path.join(tmpPublic, 'feed-deep.xml'), 'utf8');
+    assert.ok(deepFeedXml.includes(ep.deepAudioUrl));
+    assert.ok(deepFeedXml.includes('?ep=2026-12-09&amp;edition=deep'));
 
     // Also copy index.html so preview server can serve `/`
     await fs.copyFile(path.join(PROJECT_ROOT, 'public/index.html'), path.join(tmpPublic, 'index.html'));
@@ -486,8 +486,8 @@ test('End-to-end mock CLI run and HTTP 206 Range preview server', async () => {
 
     const updatedFeed = await fs.readFile(path.join(tmpPublic, 'feed.xml'), 'utf8');
     assert.ok(updatedFeed.includes(revoicedEp.audioUrl));
-    const updatedCommuteFeed = await fs.readFile(path.join(tmpPublic, 'feed-commute.xml'), 'utf8');
-    assert.ok(updatedCommuteFeed.includes(revoicedEp.deepAudioUrl));
+    const updatedDeepFeed = await fs.readFile(path.join(tmpPublic, 'feed-deep.xml'), 'utf8');
+    assert.ok(updatedDeepFeed.includes(revoicedEp.deepAudioUrl));
   } finally {
     await fs.rm(tmpPublic, { recursive: true, force: true });
   }
