@@ -39,7 +39,6 @@ const els = {
   themeToggleBtn: document.getElementById('themeToggleBtn'),
   themeIcon: document.getElementById('themeIcon'),
   installBtn: document.getElementById('installBtn'),
-  copyRssBtn: document.getElementById('copyRssBtn'),
   episodeDateBadge: document.getElementById('episodeDateBadge'),
   audioModeBadge: document.getElementById('audioModeBadge'),
   episodeTitle: document.getElementById('episodeTitle'),
@@ -666,25 +665,25 @@ function bindEvents() {
     els.storiesPanel.classList.add('hidden');
   });
 
-  els.copyRssBtn.addEventListener('click', async () => {
-    const isDeep = state.activeEdition === 'deep';
-    const feedPath = isDeep ? '/feed-deep.xml' : '/feed.xml';
-    const rssUrl = `${window.location.origin}${feedPath}`;
-    trackEvent('copy_rss', {
-      episode_id: state.currentEpisode?.id || '',
-      edition: state.activeEdition,
+  for (const link of document.querySelectorAll('.rss-copy-link')) {
+    link.addEventListener('click', async (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const rssUrl = new URL(link.getAttribute('href') || '/feed.xml', window.location.origin).href;
+      const edition = link.dataset.rssEdition || 'quick';
+      const label = link.dataset.rssLabel || 'Podcast';
+      trackEvent('copy_rss', {
+        episode_id: state.currentEpisode?.id || '',
+        edition,
+      });
+      try {
+        await navigator.clipboard.writeText(rssUrl);
+        showToast(`Copied ${label} RSS URL to clipboard`);
+      } catch {
+        showToast(`RSS URL: ${rssUrl}`);
+      }
     });
-    try {
-      await navigator.clipboard.writeText(rssUrl);
-      showToast(
-        isDeep
-          ? 'Copied Deep Dive (15 min) RSS URL to clipboard'
-          : 'Copied Quick Briefing (5 min) RSS URL to clipboard'
-      );
-    } catch {
-      showToast(`RSS URL: ${rssUrl}`);
-    }
-  });
+  }
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
