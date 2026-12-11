@@ -184,7 +184,7 @@ test('upsertEpisode and pruneOldAudioFiles manage rolling 15-day dual-edition ar
   }
 });
 
-test('generatePodcastRss emits valid XML for Quick and Deep Dive editions', () => {
+test('generatePodcastRss emits valid XML for Quick Briefing and Deep Dive editions', () => {
   const episodes = [
     {
       id: '2026-12-09',
