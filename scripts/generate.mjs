@@ -87,15 +87,11 @@ function parseArgs(argv) {
 export function shouldSkipExistingEpisode(
   episodes,
   dateStr,
-  { force = false, skipTts = false, skipDeep = false } = {}
+  { force = false, skipTts = false } = {}
 ) {
   if (force || !Array.isArray(episodes)) return null;
   const match = episodes.find(
-    (ep) =>
-      ep &&
-      ep.id === dateStr &&
-      !ep.isDemo &&
-      (skipTts || (Boolean(ep.audioUrl) && (skipDeep || Boolean(ep.deepAudioUrl))))
+    (ep) => ep && ep.id === dateStr && !ep.isDemo && (skipTts || Boolean(ep.audioUrl))
   );
   return match || null;
 }
@@ -436,19 +432,26 @@ export async function runGenerate(argv = process.argv.slice(2)) {
 
   let deepBriefing = null;
   if (!opts.skipDeep) {
-    if (opts.mock) {
-      deepBriefing = createMockDeepScript(opts.date, briefing);
-    } else {
-      deepBriefing = await generateDeepDiveScript({
-        apiKey,
-        articles,
-        briefing,
-        dateStr: opts.date,
-        model: textModel,
-      });
+    try {
+      if (opts.mock) {
+        deepBriefing = createMockDeepScript(opts.date, briefing);
+      } else {
+        deepBriefing = await generateDeepDiveScript({
+          apiKey,
+          articles,
+          briefing,
+          dateStr: opts.date,
+          model: textModel,
+        });
+      }
+      const deepWords = deepBriefing.deepScript.split(/\s+/).filter(Boolean).length;
+      console.log(`[rxpulse] Deep Dive script ready (~${deepWords} words).`);
+    } catch (err) {
+      console.warn(
+        `[rxpulse] Warning: Deep Dive script failed (${err.message}); continuing with Quick Briefing only.`
+      );
+      deepBriefing = null;
     }
-    const deepWords = deepBriefing.deepScript.split(/\s+/).filter(Boolean).length;
-    console.log(`[rxpulse] Deep Dive script ready (~${deepWords} words).`);
   } else {
     console.log('[rxpulse] Skipping Deep Dive generation (--skip-deep).');
   }
@@ -478,21 +481,29 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     });
 
     if (!opts.skipDeep && deepBriefing?.deepScript) {
-      if (!opts.mock) {
-        console.log(
-          '[rxpulse] Waiting 22s before Deep Dive TTS to stay within Gemini TTS 3-RPM free tier...'
+      try {
+        if (!opts.mock) {
+          console.log(
+            '[rxpulse] Waiting 22s before Deep Dive TTS to stay within Gemini TTS 3-RPM free tier...'
+          );
+          await new Promise((resolve) => setTimeout(resolve, 22000));
+        }
+        deepAudioMeta = await synthesizeAndEncodeAudio({
+          apiKey,
+          script: deepBriefing.deepScript,
+          ttsModel,
+          ttsVoice,
+          episodesDir,
+          baseName: `${opts.date}-deep`,
+          mock: opts.mock,
+        });
+      } catch (err) {
+        console.warn(
+          `[rxpulse] Warning: Deep Dive TTS failed (${err.message}); publishing Quick Briefing without Deep Dive audio.`
         );
-        await new Promise((resolve) => setTimeout(resolve, 22000));
+        deepAudioMeta = null;
+        deepBriefing = null;
       }
-      deepAudioMeta = await synthesizeAndEncodeAudio({
-        apiKey,
-        script: deepBriefing.deepScript,
-        ttsModel,
-        ttsVoice,
-        episodesDir,
-        baseName: `${opts.date}-deep`,
-        mock: opts.mock,
-      });
     }
   } else {
     console.log('[rxpulse] Skipping TTS audio synthesis (--skip-tts).');
