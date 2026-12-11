@@ -8,12 +8,25 @@
       name="description"
       content="RxPulse Daily — Daily AI in Pharmaceutical, Healthcare, and Medicine Morning Audio Briefing."
     />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RxPulse Daily" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="RxPulse Daily — Quick Briefing (5 min)"
+      href="/feed.xml"
+    />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="RxPulse Daily — Deep Dive (15 min)"
+      href="/feed-deep.xml"
+    />
     <title>RxPulse Daily — AI in Pharma &amp; Medicine Briefing</title>
     <link rel="stylesheet" href="/styles.css" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WNN3Y6JHSF"></script>
@@ -41,7 +54,7 @@
             Install App
           </button>
           <button id="copyRssBtn" class="btn btn-ghost" type="button" title="Copy Podcast RSS URL">
-            RSS Feed
+            Copy RSS
           </button>
           <button
             id="themeToggleBtn"
@@ -60,7 +73,7 @@
           <article class="player-card" aria-live="polite">
             <div class="player-meta-row">
               <span id="episodeDateBadge" class="badge badge-date">Loading...</span>
-              <span id="audioModeBadge" class="badge badge-mode">Studio Audio</span>
+              <span id="audioModeBadge" class="badge badge-mode hidden">Browser Voice Preview</span>
             </div>
 
             <h1 id="episodeTitle" class="episode-title">Loading today’s briefing...</h1>
@@ -84,7 +97,7 @@
                 data-edition="deep"
                 aria-pressed="false"
               >
-                <span class="edition-name">Commute Deep Dive</span>
+                <span class="edition-name">Deep Dive</span>
                 <span id="deepDurationTag" class="edition-dur">~15 min</span>
               </button>
             </div>
@@ -93,7 +106,7 @@
               <strong>Demo Briefing (Browser Voice Mode):</strong>
               This sample episode plays using your browser’s built-in speech voice. Add your free
               <code>GEMINI_API_KEY</code> and run <code>npm run generate</code> (or GitHub Actions)
-              for daily Gemini Studio Audio.
+              for daily audio briefings.
             </div>
 
             <div class="scrubber-block">
@@ -194,7 +207,7 @@
               Rolling 15-day archive. Listen on mobile: open in Safari/Chrome and tap
               <strong>Add to Home Screen</strong>, or subscribe via
               <a href="/feed.xml" target="_blank" rel="noopener">Quick RSS (5 min)</a> &middot;
-              <a href="/feed-commute.xml" target="_blank" rel="noopener">Commute RSS (15 min)</a>.
+              <a href="/feed-deep.xml" target="_blank" rel="noopener">Deep Dive RSS (15 min)</a>.
             </p>
             <div id="archiveList" class="archive-list"></div>
           </div>
