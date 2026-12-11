@@ -68,6 +68,10 @@ body {
   min-width: 0;
 }
 
+.brand > div {
+  min-width: 0;
+}
+
 .brand-icon {
   border-radius: 10px;
   flex-shrink: 0;
@@ -140,6 +144,11 @@ body {
   .main-grid {
     grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
     align-items: start;
+  }
+
+  .archive-column {
+    position: sticky;
+    top: 20px;
   }
 }
 
@@ -223,6 +232,7 @@ body {
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
+  font-family: inherit;
   text-align: left;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
@@ -345,6 +355,7 @@ body {
   border: 1px solid var(--border);
   background: var(--bg-subtle);
   color: var(--text-muted);
+  font-family: inherit;
   border-radius: 999px;
   padding: 5px 10px;
   font-size: 0.78rem;
