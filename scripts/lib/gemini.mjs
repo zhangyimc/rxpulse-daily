@@ -327,7 +327,7 @@ Produce a valid JSON object with a single field "deepScript": a complete, engagi
 1. Opening & Roadmap: Warm morning greeting naming RxPulse Daily Deep Dive and the exact date (${formattedDate}) — use that exact day of the week and date — plus a brief roadmap of the stories ahead.
 2. Deep Dives on the Top Stories: Spend rich, thoughtful airtime on the flagship stories in the lineup above. Unpack what actually happened, the scientific, clinical, or operational mechanics behind each development, and why pharma R&D teams, regulators, hospitals, or investors care. Connect dots across stories in broader industry context (FDA expectations, workflow adoption, clinical validation hurdles, capital allocation) without fabricating numbers or facts.
 3. Extended Lineup & Rapid-Fire Radar: Cover the remaining curated highlights with clear transitions, then include a brisk "Rapid-Fire Radar" segment rounding up 2 to 3 additional notable stories from the candidate source list above so listeners who want deeper context get complete coverage of the morning's AI-in-medicine landscape.
-4. Synthesis & Sign-Off: Sound like an experienced public-radio host speaking to a smart colleague — natural contractions, rhetorical questions, unhurried pacing. Close with a concise big-picture takeaway and a warm sign-off inviting listeners back tomorrow.
+4. Synthesis & Sign-Off: Write in the same warm, natural spoken American English as the Quick Briefing — like a seasoned NPR "Up First" or "Morning Edition" host talking directly to one listener. Always use natural contractions ("we're", "it's", "that's", "here's", "let's") and varied sentence lengths, explicitly avoiding stiff formal phrasing like "Let us", "It is", or "We will". Close with a concise big-picture takeaway and a warm sign-off inviting listeners back tomorrow.
 5. STRICT RULES FOR SCRIPT: Format as short, natural paragraphs separated by blank lines (\\n\\n) — one paragraph per story or transition — for clean vocal pacing and transcript readability. Plain spoken prose only. NO markdown, NO asterisks, NO bullet points, NO headings, NO sound-effect tags, and NO spoken URLs or "https://". NEVER introduce the speaker with job titles, roles, or credentials (do NOT say "senior medical technology editor", "your host and...", etc.) — simply greet listeners warmly with RxPulse Daily and the exact date, and sign off cleanly without self-referential titles. Ground every factual claim strictly in the provided articles and highlights.`;
 
   const body = {
@@ -367,12 +367,12 @@ Produce a valid JSON object with a single field "deepScript": a complete, engagi
 
 /**
  * Split a long broadcast script into paragraph/sentence chunks under maxChars
- * for reliable Gemini TTS generation without mid-stream drift or restarts.
+ * for reliable Gemini TTS generation within free-tier daily limits.
  * @param {string} script
- * @param {number} [maxChars=1800]
+ * @param {number} [maxChars=3000]
  * @returns {string[]}
  */
-export function splitScriptForTts(script, maxChars = 1800) {
+export function splitScriptForTts(script, maxChars = 3000) {
   if (!script || typeof script !== 'string') return [];
   const cleaned = script.replace(/[\u200B-\u200D\uFEFF]/g, '');
   const paragraphs = cleaned
