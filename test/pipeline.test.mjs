@@ -254,12 +254,12 @@ test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV str
     assert.ok(chunk.length <= 250);
   }
 
-  // Verify default 1800-char ceiling keeps 5 x 1500-char paragraphs as 5 chunks
-  const largeScript = Array.from({ length: 5 }, () => 'A'.repeat(1500)).join('\n\n');
+  // Verify default 3000-char ceiling keeps 5 x 2500-char paragraphs as 5 chunks
+  const largeScript = Array.from({ length: 5 }, () => 'A'.repeat(2500)).join('\n\n');
   const defaultChunks = splitScriptForTts(largeScript);
   assert.equal(defaultChunks.length, 5);
   for (const chunk of defaultChunks) {
-    assert.ok(chunk.length <= 1800);
+    assert.ok(chunk.length <= 3000);
   }
 
   const rawPcm = Buffer.from([1, 2, 3, 4, 5, 6]);
