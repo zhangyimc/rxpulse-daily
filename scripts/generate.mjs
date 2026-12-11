@@ -210,7 +210,7 @@ async function writeAllPodcastFeeds({ episodes, siteUrl, outDir }) {
     siteUrl,
     title: 'RxPulse Daily — Deep Dive (AI in Pharma & Medicine)',
     description:
-      'Extended ~15-minute morning deep-dive audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.',
+      'Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.',
     audioField: 'deepAudioUrl',
     sizeField: 'deepAudioSizeBytes',
     mimeField: 'deepAudioMimeType',
