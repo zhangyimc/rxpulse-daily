@@ -467,6 +467,13 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     return { dryRun: true, briefing, deepBriefing, rssStats };
   }
 
+  const existing = await loadEpisodes(episodesJsonPath);
+  const prevEp = existing.episodes.find((ep) => ep && ep.id === opts.date);
+  const quickBaseName = prevEp?.audioUrl ? nextAudioBaseName(opts.date, prevEp.audioUrl) : opts.date;
+  const deepBaseName = prevEp?.deepAudioUrl
+    ? nextAudioBaseName(`${opts.date}-deep`, prevEp.deepAudioUrl)
+    : `${opts.date}-deep`;
+
   let audioMeta = null;
   let deepAudioMeta = null;
   if (!opts.skipTts) {
@@ -476,7 +483,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
       ttsModel,
       ttsVoice,
       episodesDir,
-      baseName: opts.date,
+      baseName: quickBaseName,
       mock: opts.mock,
     });
 
@@ -494,7 +501,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
           ttsModel,
           ttsVoice,
           episodesDir,
-          baseName: `${opts.date}-deep`,
+          baseName: deepBaseName,
           mock: opts.mock,
         });
       } catch (err) {
@@ -536,7 +543,6 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     isDemo: false,
   };
 
-  const existing = await loadEpisodes(episodesJsonPath);
   const updatedEpisodes = upsertEpisode(existing.episodes, newEpisode, opts.maxEpisodes);
   const manifestPayload = {
     updatedAt: new Date().toISOString(),
