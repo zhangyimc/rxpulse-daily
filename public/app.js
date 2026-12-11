@@ -568,7 +568,7 @@ function switchEdition(nextEdition) {
 }
 
 function bindEvents() {
-  els.themeToggleBtn.addEventListener('click', () => {
+  els.themeToggleBtn?.addEventListener('click', () => {
     const current = document.documentElement.getAttribute('data-theme');
     applyTheme(current === 'light' ? 'dark' : 'light');
   });
@@ -576,11 +576,11 @@ function bindEvents() {
   els.editionQuickBtn?.addEventListener('click', () => switchEdition('quick'));
   els.editionDeepBtn?.addEventListener('click', () => switchEdition('deep'));
 
-  els.playPauseBtn.addEventListener('click', () => togglePlayback());
-  els.skipBackBtn.addEventListener('click', () => seekBy(-15));
-  els.skipForwardBtn.addEventListener('click', () => seekBy(30));
+  els.playPauseBtn?.addEventListener('click', () => togglePlayback());
+  els.skipBackBtn?.addEventListener('click', () => seekBy(-15));
+  els.skipForwardBtn?.addEventListener('click', () => seekBy(30));
 
-  els.seekSlider.addEventListener('input', () => {
+  els.seekSlider?.addEventListener('input', () => {
     const target = Number.parseFloat(els.seekSlider.value) || 0;
     els.elapsedTime.textContent = formatTime(target);
     if (getEditionFields(state.currentEpisode).audioUrl) {
@@ -588,7 +588,7 @@ function bindEvents() {
     }
   });
 
-  els.speedPills.addEventListener('click', (event) => {
+  els.speedPills?.addEventListener('click', (event) => {
     const pill = event.target.closest('.speed-pill');
     if (!pill) return;
     const rate = Number.parseFloat(pill.dataset.rate);
@@ -600,7 +600,7 @@ function bindEvents() {
     }
   });
 
-  els.audioEl.addEventListener('play', () => {
+  els.audioEl?.addEventListener('play', () => {
     updatePlayButton(true);
     if (state.currentEpisode) {
       trackEvent('play_briefing', {
@@ -611,8 +611,8 @@ function bindEvents() {
       });
     }
   });
-  els.audioEl.addEventListener('pause', () => updatePlayButton(false));
-  els.audioEl.addEventListener('ended', () => {
+  els.audioEl?.addEventListener('pause', () => updatePlayButton(false));
+  els.audioEl?.addEventListener('ended', () => {
     updatePlayButton(false);
     if (state.currentEpisode) {
       trackEvent('complete_briefing', {
@@ -629,14 +629,14 @@ function bindEvents() {
       renderArchive();
     }
   });
-  els.audioEl.addEventListener('loadedmetadata', () => {
+  els.audioEl?.addEventListener('loadedmetadata', () => {
     const dur = els.audioEl.duration;
     if (Number.isFinite(dur) && dur > 0) {
       els.seekSlider.max = String(Math.floor(dur));
       els.durationTime.textContent = formatTime(dur);
     }
   });
-  els.audioEl.addEventListener('timeupdate', () => {
+  els.audioEl?.addEventListener('timeupdate', () => {
     const cur = els.audioEl.currentTime || 0;
     const ed = getEditionFields(state.currentEpisode);
     const dur = Number.isFinite(els.audioEl.duration) ? els.audioEl.duration : ed.durationSeconds;
@@ -647,22 +647,22 @@ function bindEvents() {
     }
   });
 
-  els.tabStories.addEventListener('click', () => {
+  els.tabStories?.addEventListener('click', () => {
     els.tabStories.classList.add('active');
-    els.tabTranscript.classList.remove('active');
+    els.tabTranscript?.classList.remove('active');
     els.tabStories.setAttribute('aria-selected', 'true');
-    els.tabTranscript.setAttribute('aria-selected', 'false');
-    els.storiesPanel.classList.remove('hidden');
-    els.transcriptPanel.classList.add('hidden');
+    els.tabTranscript?.setAttribute('aria-selected', 'false');
+    els.storiesPanel?.classList.remove('hidden');
+    els.transcriptPanel?.classList.add('hidden');
   });
 
-  els.tabTranscript.addEventListener('click', () => {
+  els.tabTranscript?.addEventListener('click', () => {
     els.tabTranscript.classList.add('active');
-    els.tabStories.classList.remove('active');
+    els.tabStories?.classList.remove('active');
     els.tabTranscript.setAttribute('aria-selected', 'true');
-    els.tabStories.setAttribute('aria-selected', 'false');
-    els.transcriptPanel.classList.remove('hidden');
-    els.storiesPanel.classList.add('hidden');
+    els.tabStories?.setAttribute('aria-selected', 'false');
+    els.transcriptPanel?.classList.remove('hidden');
+    els.storiesPanel?.classList.add('hidden');
   });
 
   for (const link of document.querySelectorAll('.rss-copy-link')) {
@@ -691,7 +691,7 @@ function bindEvents() {
     els.installBtn.classList.remove('hidden');
   });
 
-  els.installBtn.addEventListener('click', async () => {
+  els.installBtn?.addEventListener('click', async () => {
     if (!state.deferredInstallPrompt) return;
     state.deferredInstallPrompt.prompt();
     await state.deferredInstallPrompt.userChoice;
@@ -701,13 +701,13 @@ function bindEvents() {
 }
 
 async function init() {
-  applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
-  applySpeed(state.rate);
-  bindEvents();
-
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
+
+  applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
+  applySpeed(state.rate);
+  bindEvents();
 
   try {
     const res = await fetch('/data/episodes.json', { cache: 'no-cache' });
