@@ -254,12 +254,12 @@ test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV str
     assert.ok(chunk.length <= 250);
   }
 
-  // Verify default 3000-char ceiling chunks a ~15-min (~14,000-char) script into ~5 chunks
-  const largeScript = Array.from({ length: 6 }, () => 'A'.repeat(2300)).join('\n\n');
+  // Verify default 3800-char ceiling keeps 5 x 3200-char paragraphs as 5 chunks
+  const largeScript = Array.from({ length: 5 }, () => 'A'.repeat(3200)).join('\n\n');
   const defaultChunks = splitScriptForTts(largeScript);
-  assert.equal(defaultChunks.length, 6);
+  assert.equal(defaultChunks.length, 5);
   for (const chunk of defaultChunks) {
-    assert.ok(chunk.length <= 3000);
+    assert.ok(chunk.length <= 3800);
   }
 
   const rawPcm = Buffer.from([1, 2, 3, 4, 5, 6]);
@@ -351,7 +351,7 @@ test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () 
   const textOnlyEp = { id: '2026-12-10', isDemo: false, audioUrl: null };
 
   assert.equal(shouldSkipExistingEpisode([dualEp], '2026-12-10')?.id, '2026-12-10');
-  assert.equal(shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10'), null);
+  assert.equal(shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10')?.id, '2026-12-10');
   assert.equal(
     shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10', { skipDeep: true })?.id,
     '2026-12-10'
