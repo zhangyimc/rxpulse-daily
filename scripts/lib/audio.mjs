@@ -106,7 +106,7 @@ export async function encodeAudioFile({ pcmBuffer, sampleRate = 24000, outDir, b
   let mimeType = '';
 
   try {
-    // 1. Prefer ffmpeg -> MP3 64k mono (available on GitHub Actions ubuntu-latest)
+    // 1. Prefer ffmpeg -> MP3 48k mono (available on GitHub Actions ubuntu-latest)
     const mp3Name = `${baseName}.mp3`;
     const mp3Path = path.join(outDir, mp3Name);
     const ffmpegOk = await tryRunEncoder('ffmpeg', [
@@ -116,7 +116,7 @@ export async function encodeAudioFile({ pcmBuffer, sampleRate = 24000, outDir, b
       '-codec:a',
       'libmp3lame',
       '-b:a',
-      '64k',
+      '48k',
       '-ac',
       '1',
       '-ar',
@@ -129,7 +129,7 @@ export async function encodeAudioFile({ pcmBuffer, sampleRate = 24000, outDir, b
       filename = mp3Name;
       mimeType = 'audio/mpeg';
     } else {
-      // 2. Fall back to macOS afconvert -> AAC M4A 64k
+      // 2. Fall back to macOS afconvert -> AAC M4A 48k
       const m4aName = `${baseName}.m4a`;
       const m4aPath = path.join(outDir, m4aName);
       const afconvertOk = await tryRunEncoder('afconvert', [
@@ -138,7 +138,7 @@ export async function encodeAudioFile({ pcmBuffer, sampleRate = 24000, outDir, b
         '-d',
         'aac',
         '-b',
-        '64000',
+        '48000',
         tempWavPath,
         m4aPath,
       ]);
