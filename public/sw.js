@@ -1,9 +1,9 @@
-const CACHE_NAME = 'rxpulse-shell-v4';
+const CACHE_NAME = 'rxpulse-shell-v5';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css',
-  '/app.js',
+  '/styles.css?v=20261211',
+  '/app.js?v=20261211',
   '/manifest.json',
   '/icons/icon.svg',
   '/icons/icon-maskable.svg',
@@ -41,40 +41,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for dynamic briefing data and RSS feeds
-  if (
-    url.pathname === '/data/episodes.json' ||
-    url.pathname === '/feed.xml' ||
-    url.pathname === '/feed-deep.xml'
-  ) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(request))
-    );
-    return;
-  }
-
-  // Stale-while-revalidate for app shell assets
+  // Network-first for all same-origin app shell, data, and RSS feeds so HTML/CSS/JS stay in sync
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(request))
   );
 });
