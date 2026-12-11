@@ -480,13 +480,13 @@ function updateEditionSwitchUI(ep, activeEdition) {
   }
   if (els.quickDurationTag) {
     els.quickDurationTag.textContent =
-      ep?.durationSeconds > 0 ? formatTime(ep.durationSeconds) : '~5 min';
+      ep?.durationSeconds > 0 ? formatTime(ep.durationSeconds) : 'Short edition';
   }
   if (els.deepDurationTag) {
     els.deepDurationTag.textContent = deepAvailable
       ? ep?.deepDurationSeconds > 0
         ? formatTime(ep.deepDurationSeconds)
-        : '~15 min'
+        : 'Extended edition'
       : 'Not available';
   }
 }
