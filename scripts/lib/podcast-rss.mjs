@@ -25,28 +25,41 @@ export function generatePodcastRss({
   title = 'RxPulse Daily — AI in Pharma & Medicine',
   description = 'Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.',
   language = 'en-us',
+  audioField = 'audioUrl',
+  sizeField = 'audioSizeBytes',
+  mimeField = 'audioMimeType',
+  durationField = 'durationSeconds',
+  feedPath = '/feed.xml',
+  guidSuffix = '',
+  episodeQuerySuffix = '',
 }) {
   const cleanSiteUrl = siteUrl.replace(/\/+$/, '');
-  const audioEpisodes = episodes.filter((ep) => ep.audioUrl);
+  const cleanFeedPath = feedPath.startsWith('/') ? feedPath : `/${feedPath}`;
+  const audioEpisodes = episodes.filter((ep) => ep?.[audioField]);
   const lastBuildDate =
     audioEpisodes[0]?.publishedAt || episodes[0]?.publishedAt || new Date().toISOString();
 
   const itemsXml = audioEpisodes
     .map((ep) => {
-      const audioPath = ep.audioUrl.startsWith('/') ? ep.audioUrl : `/${ep.audioUrl}`;
+      const rawAudioUrl = ep[audioField];
+      const audioPath = rawAudioUrl.startsWith('/') ? rawAudioUrl : `/${rawAudioUrl}`;
       const enclosureUrl = `${cleanSiteUrl}${audioPath}`;
       const pubDate = new Date(ep.publishedAt || `${ep.date}T11:00:00Z`).toUTCString();
-      const lengthBytes = Number.isFinite(ep.audioSizeBytes) ? ep.audioSizeBytes : 0;
-      const mimeType = ep.audioMimeType || 'audio/mpeg';
+      const rawSize = ep[sizeField];
+      const lengthBytes = Number.isFinite(rawSize) ? rawSize : 0;
+      const mimeType = ep[mimeField] || 'audio/mpeg';
+      const durationSec = ep[durationField];
+      const episodeLink = `${cleanSiteUrl}/?ep=${encodeURIComponent(ep.id)}${episodeQuerySuffix}`;
+      const guid = `rxpulse-daily-${ep.id}${guidSuffix}`;
 
       return `    <item>
       <title>${escapeXml(ep.title)}</title>
       <description>${escapeXml(ep.summary)}</description>
-      <link>${escapeXml(`${cleanSiteUrl}/?ep=${encodeURIComponent(ep.id)}`)}</link>
-      <guid isPermaLink="false">${escapeXml(`rxpulse-daily-${ep.id}`)}</guid>
+      <link>${escapeXml(episodeLink)}</link>
+      <guid isPermaLink="false">${escapeXml(guid)}</guid>
       <pubDate>${escapeXml(pubDate)}</pubDate>
       <enclosure url="${escapeXml(enclosureUrl)}" length="${lengthBytes}" type="${escapeXml(mimeType)}" />
-      <itunes:duration>${escapeXml(formatDuration(ep.durationSeconds))}</itunes:duration>
+      <itunes:duration>${escapeXml(formatDuration(durationSec))}</itunes:duration>
       <itunes:summary>${escapeXml(ep.summary)}</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>`;
@@ -58,7 +71,7 @@ export function generatePodcastRss({
   <channel>
     <title>${escapeXml(title)}</title>
     <link>${escapeXml(cleanSiteUrl)}</link>
-    <atom:link href="${escapeXml(`${cleanSiteUrl}/feed.xml`)}" rel="self" type="application/rss+xml" />
+    <atom:link href="${escapeXml(`${cleanSiteUrl}${cleanFeedPath}`)}" rel="self" type="application/rss+xml" />
     <description>${escapeXml(description)}</description>
     <language>${escapeXml(language)}</language>
     <lastBuildDate>${escapeXml(new Date(lastBuildDate).toUTCString())}</lastBuildDate>
