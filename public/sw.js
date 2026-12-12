@@ -1,9 +1,9 @@
-const CACHE_NAME = 'rxpulse-shell-v11';
+const CACHE_NAME = 'rxpulse-shell-v12';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=20261212d',
-  '/app.js?v=20261212d',
+  '/styles.css?v=20261212e',
+  '/app.js?v=20261212e',
   '/manifest.json',
   '/icons/icon.svg',
   '/icons/icon-maskable.svg',
