@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1220" />
+    <meta id="themeColorMeta" name="theme-color" content="#070c16" />
     <meta
       name="description"
       content="RxPulse Daily — Daily AI in Pharmaceutical, Healthcare, and Medicine Morning Audio Briefing."
@@ -28,7 +28,13 @@
       href="/feed-deep.xml"
     />
     <title>RxPulse Daily — AI in Pharma &amp; Medicine Briefing</title>
-    <link rel="stylesheet" href="/styles.css?v=20261212b" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=20261212c" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WNN3Y6JHSF"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -40,6 +46,7 @@
     </script>
   </head>
   <body>
+    <div class="ios-status-bar-guard" aria-hidden="true"></div>
     <div class="app-shell">
       <header class="topbar">
         <div class="brand">
@@ -84,7 +91,12 @@
                 data-edition="quick"
                 aria-pressed="true"
               >
-                <span class="edition-name">Quick Briefing</span>
+                <span class="edition-name">
+                  <svg class="edition-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 10h3.2l2.1-5.2L10.4 15l2.3-5H18" />
+                  </svg>
+                  Quick Briefing
+                </span>
                 <span id="quickDurationTag" class="edition-dur">Short edition</span>
               </button>
               <button
@@ -94,7 +106,12 @@
                 data-edition="deep"
                 aria-pressed="false"
               >
-                <span class="edition-name">Deep Dive</span>
+                <span class="edition-name">
+                  <svg class="edition-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6.5h14M3 10h11M3 13.5h14" />
+                  </svg>
+                  Deep Dive
+                </span>
                 <span id="deepDurationTag" class="edition-dur">Extended edition</span>
               </button>
             </div>
@@ -107,16 +124,19 @@
             </div>
 
             <div class="scrubber-block">
-              <input
-                id="seekSlider"
-                class="seek-slider"
-                type="range"
-                min="0"
-                max="100"
-                value="0"
-                step="1"
-                aria-label="Playback position"
-              />
+              <div class="waveform-wrap">
+                <div id="waveformBars" class="waveform-bars" aria-hidden="true"></div>
+                <input
+                  id="seekSlider"
+                  class="seek-slider-overlay"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  step="1"
+                  aria-label="Playback position"
+                />
+              </div>
               <div class="time-row">
                 <span id="elapsedTime">00:00</span>
                 <span id="durationTime">00:00</span>
@@ -227,8 +247,46 @@
       </main>
     </div>
 
+    <div id="miniPlayer" class="mini-player hidden" role="region" aria-label="Mini audio player">
+      <div class="mini-progress-track" aria-hidden="true">
+        <div id="miniProgressFill" class="mini-progress-fill"></div>
+      </div>
+      <div class="mini-player-inner">
+        <button id="miniJumpBtn" class="mini-info" type="button" title="Scroll back to player">
+          <span id="miniTitle" class="mini-title">RxPulse Daily</span>
+          <span id="miniMeta" class="mini-meta">Quick Briefing · 00:00 / 00:00</span>
+        </button>
+        <div class="mini-actions">
+          <button
+            id="miniBackBtn"
+            class="mini-btn"
+            type="button"
+            aria-label="Rewind 15 seconds"
+          >
+            -15s
+          </button>
+          <button
+            id="miniPlayBtn"
+            class="mini-btn mini-btn-play"
+            type="button"
+            aria-label="Play episode"
+          >
+            <span id="miniPlayIcon" aria-hidden="true">▶</span>
+          </button>
+          <button
+            id="miniFwdBtn"
+            class="mini-btn"
+            type="button"
+            aria-label="Skip forward 30 seconds"
+          >
+            +30s
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-    <script type="module" src="/app.js?v=20261212b"></script>
+    <script type="module" src="/app.js?v=20261212c"></script>
   </body>
 </html>
