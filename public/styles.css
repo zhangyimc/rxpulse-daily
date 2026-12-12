@@ -12,6 +12,9 @@
   --secondary: #38bdf8;
   --badge-bg: rgba(45, 212, 191, 0.13);
   --surface-sheen: rgba(255, 255, 255, 0.06);
+  --selected-bg: linear-gradient(180deg, rgba(45, 212, 191, 0.16) 0%, rgba(45, 212, 191, 0.08) 100%);
+  --selected-border: rgba(45, 212, 191, 0.56);
+  --selected-shadow: 0 4px 16px rgba(45, 212, 191, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --bar-idle: rgba(148, 163, 184, 0.3);
   --glass-bg: rgba(12, 19, 34, 0.84);
   --shadow: 0 20px 48px rgba(2, 6, 23, 0.52);
@@ -36,6 +39,9 @@
   --secondary: #0369a1;
   --badge-bg: rgba(13, 148, 136, 0.1);
   --surface-sheen: rgba(255, 255, 255, 0.8);
+  --selected-bg: linear-gradient(180deg, rgba(13, 148, 136, 0.12) 0%, rgba(13, 148, 136, 0.05) 100%);
+  --selected-border: rgba(13, 148, 136, 0.46);
+  --selected-shadow: 0 3px 12px rgba(13, 148, 136, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --bar-idle: rgba(100, 116, 139, 0.24);
   --glass-bg: rgba(255, 255, 255, 0.9);
   --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
@@ -231,7 +237,7 @@ a:focus-visible {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 22px;
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 1px 0 var(--surface-sheen), var(--shadow);
   backdrop-filter: blur(12px);
 }
 
@@ -336,10 +342,16 @@ a:focus-visible {
 }
 
 .edition-btn.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-  box-shadow: 0 6px 18px rgba(20, 184, 166, 0.28);
+  background: var(--selected-bg);
+  color: var(--text);
+  border-color: var(--selected-border);
+  box-shadow: var(--selected-shadow);
+}
+
+.edition-btn.active .edition-icon,
+.edition-btn.active .edition-dur {
+  color: var(--accent);
+  opacity: 1;
 }
 
 .edition-btn:disabled {
@@ -535,9 +547,10 @@ a:focus-visible {
 }
 
 .speed-pill.active {
-  background: var(--badge-bg);
+  background: var(--selected-bg);
   color: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--selected-border);
+  box-shadow: var(--selected-shadow);
 }
 
 .tab-bar {
@@ -562,9 +575,10 @@ a:focus-visible {
 }
 
 .tab-btn.active {
-  background: var(--bg-subtle);
+  background: var(--selected-bg);
   color: var(--text);
-  border-color: var(--border);
+  border-color: var(--selected-border);
+  box-shadow: var(--selected-shadow);
 }
 
 .stories-list {
@@ -791,9 +805,9 @@ a:focus-visible {
 }
 
 .archive-item.active {
-  border-color: var(--accent);
-  background: var(--badge-bg);
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  box-shadow: var(--selected-shadow);
 }
 
 .archive-item-top {
@@ -824,14 +838,6 @@ a:focus-visible {
   font-weight: 600;
 }
 
-.archive-active-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
-}
-
 .archive-latest-tag {
   font-family: var(--font-sans);
   font-size: 0.64rem;
@@ -840,14 +846,20 @@ a:focus-visible {
   letter-spacing: 0.05em;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14);
-  color: var(--secondary);
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-muted);
 }
 
 .archive-item-title {
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.35;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.archive-item.active .archive-item-title {
+  color: var(--text);
 }
 
 .mini-player {
