@@ -798,9 +798,10 @@ a:focus-visible {
 
 .archive-item-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--text-muted);
@@ -811,6 +812,11 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
+}
+
+.archive-item-top > span:last-child {
+  white-space: nowrap;
 }
 
 .archive-item.active .archive-item-date {
