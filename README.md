@@ -89,4 +89,4 @@ npm test
 
 - **iPhone (Safari)**：打开你的 `https://<your-project-id>.web.app` → 点击底部分享按钮 → 选择 **“添加到主屏幕” (Add to Home Screen)** → 之后就像独立 App 一样启动，支持锁屏与 AirPods 暂停/快进控制。
 - **Android (Chrome)**：打开网址后点击菜单中的 **“安装应用” (Install app)** 或顶部 `Install App` 按钮。
-- **Podcast 客户端**：在右侧 **Briefing Archive** 点击 `Quick Briefing RSS` 或 `Deep Dive RSS` 复制对应版本的 Podcast RSS（Quick Briefing 版为 `https://<your-project-id>.web.app/feed.xml`，Deep Dive 版为 `https://<your-project-id>.web.app/feed-deep.xml`），添加到 Apple Podcasts、Overcast 或 Pocket Casts 即可自动同步每日更新（仅保留最近 15 天）。
+- **Podcast 客户端**：在右侧 **Episode Archive** 点击 `Quick Briefing RSS` 或 `Deep Dive RSS` 复制对应版本的 Podcast RSS（Quick Briefing 版为 `https://<your-project-id>.web.app/feed.xml`，Deep Dive 版为 `https://<your-project-id>.web.app/feed-deep.xml`），添加到 Apple Podcasts、Overcast 或 Pocket Casts 即可自动同步每日更新（仅保留最近 15 天）。
