@@ -182,7 +182,7 @@ function applyTheme(theme) {
 function updatePlayButton(playing) {
   state.isPlaying = playing;
   els.playPauseIcon.textContent = playing ? '❚❚' : '▶';
-  els.playPauseLabel.textContent = playing ? 'Pause' : 'Play Briefing';
+  els.playPauseLabel.textContent = playing ? 'Pause' : 'Play Episode';
   if ('mediaSession' in navigator) {
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
   }
@@ -716,7 +716,7 @@ async function init() {
     state.episodes = Array.isArray(data.episodes) ? data.episodes : [];
 
     if (state.episodes.length === 0) {
-      els.episodeTitle.textContent = 'No briefings published yet';
+      els.episodeTitle.textContent = 'No episodes published yet';
       els.episodeSummary.textContent =
         'Run `npm run generate` locally or trigger the GitHub Actions workflow to generate your first episode.';
       return;
@@ -726,7 +726,7 @@ async function init() {
     const requestedId = params.get('ep');
     selectEpisode(requestedId || state.episodes[0].id);
   } catch (err) {
-    els.episodeTitle.textContent = 'Unable to load briefings';
+    els.episodeTitle.textContent = 'Unable to load episodes';
     els.episodeSummary.textContent = err.message;
   }
 }
