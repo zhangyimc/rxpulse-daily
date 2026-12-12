@@ -548,6 +548,11 @@ a:focus-visible {
   gap: 6px;
 }
 
+.archive-item.active .archive-item-date {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .archive-active-dot {
   width: 7px;
   height: 7px;
