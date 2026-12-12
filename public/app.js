@@ -427,15 +427,24 @@ function renderArchive() {
   els.archiveList.innerHTML = '';
 
   for (const ep of visibleEpisodes) {
+    const isActive = state.currentEpisode?.id === ep.id;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `archive-item${state.currentEpisode?.id === ep.id ? ' active' : ''}`;
+    btn.className = `archive-item${isActive ? ' active' : ''}`;
+    btn.setAttribute('aria-current', isActive ? 'true' : 'false');
 
     const top = document.createElement('div');
     top.className = 'archive-item-top';
 
     const dateSpan = document.createElement('span');
-    dateSpan.textContent = formatEpisodeDate(ep.date);
+    dateSpan.className = 'archive-item-date';
+    if (isActive) {
+      const dot = document.createElement('span');
+      dot.className = 'archive-active-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dateSpan.appendChild(dot);
+    }
+    dateSpan.append(document.createTextNode(formatEpisodeDate(ep.date)));
 
     const activeEd = hasDeepEdition(ep) && state.activeEdition === 'deep' ? 'deep' : 'quick';
     const prog = getSavedProgress(progressMap, ep.id, activeEd);
