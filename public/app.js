@@ -543,12 +543,6 @@ function renderArchive() {
 
     const dateSpan = document.createElement('span');
     dateSpan.className = 'archive-item-date';
-    if (isActive) {
-      const dot = document.createElement('span');
-      dot.className = 'archive-active-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      dateSpan.appendChild(dot);
-    }
     dateSpan.append(document.createTextNode(formatEpisodeDate(ep.date)));
     if (idx === 0) {
       const latestTag = document.createElement('span');
