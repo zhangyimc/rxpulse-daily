@@ -1,13 +1,7 @@
 name: Daily RxPulse Briefing
 
 on:
-  schedule:
-    # 04:17 EST / 05:17 EDT primary daily run (after 08:00 UTC quota reset, before 6 AM EST)
-    - cron: '17 9 * * *'
-    # 05:07 EST / 06:07 EDT first automatic backup check (skips if already published)
-    - cron: '7 10 * * *'
-    # 05:47 EST / 06:47 EDT final pre-6 AM EST backup check (skips if already published)
-    - cron: '47 10 * * *'
+  # Daily scheduling (4-5 AM and 5-6 AM America/New_York) is triggered externally via Google Apps Script (RxPulse Daily Scheduler).
   workflow_dispatch:
     inputs:
       skip_tts:
@@ -89,7 +83,7 @@ jobs:
           fi
 
       - name: Deploy to Firebase Hosting (Spark free tier)
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.commit.outputs.changed == 'true' }}
+        if: ${{ inputs.deploy_only == true || steps.commit.outputs.changed == 'true' }}
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
