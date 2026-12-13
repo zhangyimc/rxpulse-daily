@@ -40,9 +40,25 @@ async function loadEnvFile(envPath) {
   }
 }
 
+export function getEasternDateString(
+  now = new Date(),
+  timeZone = process.env.BRIEFING_TIMEZONE || 'America/New_York'
+) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+  return `${year}-${month}-${day}`;
+}
+
 function parseArgs(argv) {
   const opts = {
-    date: new Date().toISOString().slice(0, 10),
+    date: getEasternDateString(),
     dryRun: false,
     skipTts: false,
     skipDeep: false,
