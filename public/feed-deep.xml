@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 12 Dec 2026 22:27:24 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 01:14:43 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>RxPulse Daily: AI in Healthcare and Pharma for December 13, 2026</title>
+      <description>Today&apos;s briefing covers major advancements and structural shifts in healthcare artificial intelligence, including FDA regulatory updates, drug discovery partnerships, clinical surveillance tools, and emerging labor tensions around AI adoption in hospitals. As health systems grapple with automation, industry leaders continue to evaluate governance, workforce impacts, and data integration.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-13&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-13-deep</guid>
+      <pubDate>Sun, 13 Dec 2026 01:14:43 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-13-deep.mp3" length="2707436" type="audio/mpeg" />
+      <itunes:duration>07:31</itunes:duration>
+      <itunes:summary>Today&apos;s briefing covers major advancements and structural shifts in healthcare artificial intelligence, including FDA regulatory updates, drug discovery partnerships, clinical surveillance tools, and emerging labor tensions around AI adoption in hospitals. As health systems grapple with automation, industry leaders continue to evaluate governance, workforce impacts, and data integration.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>RxPulse Daily: AI&apos;s Expanding Medical Footprint</title>
       <description>Today we explore how artificial intelligence is transforming everything from frontline healthcare access and hospital infection detection to major drug discovery partnerships and FDA regulatory shifts. As digital tools reshape both clinical care and biotech pipelines, stakeholders grapple with new governance demands and workforce changes.</description>
