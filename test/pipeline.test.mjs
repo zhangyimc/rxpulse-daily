@@ -24,7 +24,7 @@ import {
 import { generatePodcastRss } from '../scripts/lib/podcast-rss.mjs';
 import { dedupeArticles, isAiPharmaRelevant, parseFeedXml } from '../scripts/lib/rss.mjs';
 import { pruneOldAudioFiles, upsertEpisode } from '../scripts/lib/storage.mjs';
-import { shouldSkipExistingEpisode } from '../scripts/generate.mjs';
+import { getEasternDateString, shouldSkipExistingEpisode } from '../scripts/generate.mjs';
 import { createPreviewServer } from '../scripts/preview.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -373,6 +373,13 @@ test('synthesizeSpeechChunks retries a chunk once if finishReason is not STOP', 
   assert.equal(attempts, 2);
   assert.equal(result.chunks.length, 1);
   assert.deepEqual(result.chunks[0], cleanPcm);
+});
+
+test('getEasternDateString formats US Eastern calendar date across EST/EDT boundaries', () => {
+  assert.equal(getEasternDateString(new Date('2026-12-13T01:10:57Z')), '2026-12-12');
+  assert.equal(getEasternDateString(new Date('2026-12-13T09:17:00Z')), '2026-12-13');
+  assert.equal(getEasternDateString(new Date('2026-07-15T03:30:00Z')), '2026-07-14');
+  assert.equal(getEasternDateString(new Date('2026-07-15T04:30:00Z')), '2026-07-15');
 });
 
 test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () => {
