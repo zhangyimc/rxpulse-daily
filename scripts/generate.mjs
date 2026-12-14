@@ -94,21 +94,48 @@ function parseArgs(argv) {
 }
 
 /**
- * Determine whether an episode for `dateStr` already exists and regeneration should be skipped.
+ * Determine whether an episode for `dateStr` already exists (with all requested editions)
+ * and regeneration should be skipped.
  * @param {Array<object>} episodes
  * @param {string} dateStr
- * @param {{ force?: boolean, skipTts?: boolean }} [options]
+ * @param {{ force?: boolean, skipTts?: boolean, skipDeep?: boolean }} [options]
  * @returns {object|null}
  */
 export function shouldSkipExistingEpisode(
   episodes,
   dateStr,
-  { force = false, skipTts = false } = {}
+  { force = false, skipTts = false, skipDeep = false } = {}
 ) {
   if (force || !Array.isArray(episodes)) return null;
-  const match = episodes.find(
-    (ep) => ep && ep.id === dateStr && !ep.isDemo && (skipTts || Boolean(ep.audioUrl))
-  );
+  const match = episodes.find((ep) => {
+    if (!ep || ep.id !== dateStr || ep.isDemo) return false;
+    const hasQuick = skipTts || Boolean(ep.audioUrl);
+    const hasDeep = skipDeep || (skipTts ? Boolean(ep.deepScript) : Boolean(ep.deepAudioUrl));
+    return hasQuick && hasDeep;
+  });
+  return match || null;
+}
+
+/**
+ * Find an existing episode for `dateStr` that already has Quick Briefing
+ * and only needs Deep Dive backfilled.
+ * @param {Array<object>} episodes
+ * @param {string} dateStr
+ * @param {{ force?: boolean, skipTts?: boolean, skipDeep?: boolean }} [options]
+ * @returns {object|null}
+ */
+export function findEpisodeNeedingDeepBackfill(
+  episodes,
+  dateStr,
+  { force = false, skipTts = false, skipDeep = false } = {}
+) {
+  if (force || skipDeep || !Array.isArray(episodes)) return null;
+  const match = episodes.find((ep) => {
+    if (!ep || ep.id !== dateStr || ep.isDemo) return false;
+    const hasQuick = skipTts || Boolean(ep.audioUrl);
+    const hasDeep = skipTts ? Boolean(ep.deepScript) : Boolean(ep.deepAudioUrl);
+    return hasQuick && !hasDeep;
+  });
   return match || null;
 }
 
@@ -394,7 +421,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     return { revoiced: revoicedIds };
   }
 
-  if (!opts.dryRun && !opts.mock) {
+  if (!opts.dryRun) {
     const existingEarly = await loadEpisodes(episodesJsonPath);
     const alreadyExists = shouldSkipExistingEpisode(existingEarly.episodes, opts.date, {
       force: opts.force,
@@ -406,6 +433,126 @@ export async function runGenerate(argv = process.argv.slice(2)) {
         `[rxpulse] Episode ${opts.date} already exists (${alreadyExists.audioUrl || 'text-only'}); skipping regeneration (pass --force to overwrite).`
       );
       return { skipped: true, episode: alreadyExists };
+    }
+
+    const backfillEp = findEpisodeNeedingDeepBackfill(existingEarly.episodes, opts.date, {
+      force: opts.force,
+      skipTts: opts.skipTts,
+      skipDeep: opts.skipDeep,
+    });
+    if (backfillEp) {
+      console.log(
+        `[rxpulse] Episode ${opts.date} has Quick Briefing (${backfillEp.audioUrl || 'text-only'}) but is missing Deep Dive; backfilling Deep Dive only.`
+      );
+      try {
+        const briefingForDeep = {
+          title: backfillEp.title,
+          summary: backfillEp.summary,
+          highlights: Array.isArray(backfillEp.highlights) ? backfillEp.highlights : [],
+          script: backfillEp.script || '',
+        };
+
+        let deepScript =
+          typeof backfillEp.deepScript === 'string' && backfillEp.deepScript.trim()
+            ? backfillEp.deepScript
+            : '';
+
+        if (!deepScript) {
+          let deepArticles;
+          if (opts.mock) {
+            deepArticles = createMockArticles(opts.date);
+          } else {
+            if (!apiKey) {
+              throw new Error(
+                'Missing GEMINI_API_KEY. Set it in .env or environment variables, or pass --mock for offline testing.'
+              );
+            }
+            const fetched = await fetchDailyNews({ lookbackHours, maxItems: 25 });
+            deepArticles = fetched.articles;
+            console.log(
+              `[rxpulse] RSS fetched for Deep Dive backfill: ${fetched.stats.selectedCount} selected from ${fetched.stats.succeededFeeds}/${fetched.stats.totalFeeds} feeds.`
+            );
+            if (deepArticles.length === 0) {
+              deepArticles = briefingForDeep.highlights.map((h) => ({
+                title: h.title,
+                source: h.source,
+                category: h.category,
+                url: h.url,
+                publishedAt: backfillEp.publishedAt || `${opts.date}T09:00:00.000Z`,
+                summary: h.takeaway,
+              }));
+            }
+          }
+
+          if (deepArticles.length === 0) {
+            throw new Error('No source articles or highlights available for Deep Dive backfill.');
+          }
+
+          const deepResult = opts.mock
+            ? createMockDeepScript(opts.date, briefingForDeep)
+            : await generateDeepDiveScript({
+                apiKey,
+                articles: deepArticles,
+                briefing: briefingForDeep,
+                dateStr: opts.date,
+                model: textModel,
+              });
+          deepScript = deepResult.deepScript;
+        }
+
+        const deepWordCount = deepScript.split(/\s+/).filter(Boolean).length;
+        console.log(`[rxpulse] Deep Dive script ready (~${deepWordCount} words).`);
+
+        let deepAudioMeta = null;
+        if (!opts.skipTts) {
+          const deepBaseName = backfillEp.deepAudioUrl
+            ? nextAudioBaseName(`${opts.date}-deep`, backfillEp.deepAudioUrl)
+            : `${opts.date}-deep`;
+          deepAudioMeta = await synthesizeAndEncodeAudio({
+            apiKey,
+            script: deepScript,
+            ttsModel,
+            ttsVoice,
+            episodesDir,
+            baseName: deepBaseName,
+            mock: opts.mock,
+          });
+        }
+
+        backfillEp.deepScript = deepScript;
+        backfillEp.deepAudioUrl = deepAudioMeta ? `/episodes/${deepAudioMeta.filename}` : null;
+        backfillEp.deepAudioMimeType = deepAudioMeta ? deepAudioMeta.mimeType : null;
+        backfillEp.deepAudioSizeBytes = deepAudioMeta ? deepAudioMeta.sizeBytes : 0;
+        backfillEp.deepDurationSeconds = deepAudioMeta
+          ? deepAudioMeta.durationSeconds
+          : deepWordCount > 0
+            ? Math.round((deepWordCount / 150) * 60)
+            : 0;
+
+        await saveEpisodes(episodesJsonPath, {
+          updatedAt: new Date().toISOString(),
+          siteUrl,
+          episodes: existingEarly.episodes,
+        });
+        const removedAudio = await pruneOldAudioFiles(episodesDir, existingEarly.episodes);
+        if (removedAudio.length > 0) {
+          console.log(`[rxpulse] Pruned old audio files: ${removedAudio.join(', ')}`);
+        }
+        const { quickRssPath, deepRssPath } = await writeAllPodcastFeeds({
+          episodes: existingEarly.episodes,
+          siteUrl,
+          outDir: opts.outDir,
+        });
+        console.log(
+          `[rxpulse] Backfilled Deep Dive for ${opts.date} in ${episodesJsonPath}, ${quickRssPath}, and ${deepRssPath}`
+        );
+        return { backfilledDeep: true, episode: backfillEp, deepAudioMeta };
+      } catch (err) {
+        console.warn(
+          `[rxpulse] Warning: Deep Dive backfill failed (${err.message}); keeping existing Quick Briefing unchanged.`
+        );
+        return { skipped: true, episode: backfillEp, deepBackfillFailed: true };
+      }
     }
   }
 
