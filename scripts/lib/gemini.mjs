@@ -130,6 +130,7 @@ async function requestGeminiStructuredJson({
   model = 'gemini-3.5-flash-lite',
   fetchImpl = fetch,
   timeoutMs = 60000,
+  retryDelayMs = 2000,
 }) {
   const candidates = buildModelCandidates(model, TEXT_MODEL_FALLBACKS);
   let discovered = false;
@@ -149,11 +150,11 @@ async function requestGeminiStructuredJson({
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(timeoutMs),
         },
-        { fetchImpl }
+        { fetchImpl, baseDelayMs: retryDelayMs }
       );
       break;
     } catch (err) {
-      if (err.status === 404 || err.status === 429) {
+      if (err.status === 404 || err.status === 429 || err.status >= 500) {
         if (idx === candidates.length - 1 && !discovered) {
           discovered = true;
           const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'text' })).filter(
@@ -290,6 +291,7 @@ export async function generateDeepDiveScript({
   dateStr,
   model = 'gemini-3.5-flash-lite',
   fetchImpl = fetch,
+  retryDelayMs = 2000,
 }) {
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is required for live script generation.');
@@ -357,6 +359,7 @@ Produce a valid JSON object with a single field "deepScript": a complete, engagi
     model,
     fetchImpl,
     timeoutMs: 120000,
+    retryDelayMs,
   });
   if (!parsed.deepScript || typeof parsed.deepScript !== 'string') {
     throw new Error('Gemini JSON response missing deepScript.');
@@ -496,6 +499,7 @@ export async function synthesizeSpeechChunks({
   voice = 'Sulafat',
   fetchImpl = fetch,
   delayMs = 21000,
+  retryDelayMs = 2000,
 }) {
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is required for Gemini TTS.');
@@ -558,11 +562,11 @@ export async function synthesizeSpeechChunks({
               body: JSON.stringify(body),
               signal: AbortSignal.timeout(150000),
             },
-            { fetchImpl }
+            { fetchImpl, baseDelayMs: retryDelayMs }
           );
           break;
         } catch (err) {
-          if ((err.status === 404 || err.status === 429) && i === 0) {
+          if ((err.status === 404 || err.status === 429 || err.status >= 500) && i === 0) {
             if (activeModelIndex === candidates.length - 1 && !discovered) {
               discovered = true;
               const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'tts' })).filter(
