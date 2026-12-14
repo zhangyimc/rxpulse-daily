@@ -18,13 +18,18 @@ import {
 import {
   extractPcmFromInlineData,
   formatBroadcastDate,
+  generateDeepDiveScript,
   splitScriptForTts,
   synthesizeSpeechChunks,
 } from '../scripts/lib/gemini.mjs';
 import { generatePodcastRss } from '../scripts/lib/podcast-rss.mjs';
 import { dedupeArticles, isAiPharmaRelevant, parseFeedXml } from '../scripts/lib/rss.mjs';
 import { pruneOldAudioFiles, upsertEpisode } from '../scripts/lib/storage.mjs';
-import { getEasternDateString, shouldSkipExistingEpisode } from '../scripts/generate.mjs';
+import {
+  findEpisodeNeedingDeepBackfill,
+  getEasternDateString,
+  shouldSkipExistingEpisode,
+} from '../scripts/generate.mjs';
 import { createPreviewServer } from '../scripts/preview.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -382,7 +387,80 @@ test('getEasternDateString formats US Eastern calendar date across EST/EDT bound
   assert.equal(getEasternDateString(new Date('2026-07-15T04:30:00Z')), '2026-07-15');
 });
 
-test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () => {
+test('generateDeepDiveScript falls back to next text model on HTTP 503', async () => {
+  const calls = [];
+  const mockFetch = async (url) => {
+    calls.push(url);
+    if (calls.length <= 5) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 503,
+            message: 'This model is currently experiencing high demand.',
+            status: 'UNAVAILABLE',
+          },
+        }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    deepScript: 'Good morning, welcome to the RxPulse Daily Deep Dive.',
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const result = await generateDeepDiveScript({
+    apiKey: 'test-key',
+    articles: [
+      {
+        title: 'AI Trial Optimization',
+        source: 'STAT News',
+        category: 'Clinical AI',
+        url: 'https://example.com/trial',
+        publishedAt: '2026-12-14T09:00:00.000Z',
+        summary: 'Summary.',
+      },
+    ],
+    briefing: {
+      title: 'Headline',
+      summary: 'Overview',
+      highlights: [
+        {
+          title: 'AI Trial Optimization',
+          source: 'STAT News',
+          category: 'Clinical AI',
+          url: 'https://example.com/trial',
+          takeaway: 'Key takeaway.',
+        },
+      ],
+    },
+    dateStr: '2026-12-14',
+    model: 'gemini-3.5-flash-lite',
+    fetchImpl: mockFetch,
+    retryDelayMs: 0,
+  });
+
+  assert.equal(calls.length, 6);
+  assert.ok(calls[0].includes('gemini-3.5-flash-lite'));
+  assert.ok(calls[5].includes('gemini-3.6-flash'));
+  assert.equal(result.deepScript, 'Good morning, welcome to the RxPulse Daily Deep Dive.');
+});
+
+test('shouldSkipExistingEpisode and findEpisodeNeedingDeepBackfill handle backup runs and --force', () => {
   assert.equal(formatBroadcastDate('2026-12-09'), 'Wednesday, December 9, 2026');
   assert.equal(formatBroadcastDate('2026-12-10'), 'Thursday, December 10, 2026');
 
@@ -402,15 +480,26 @@ test('shouldSkipExistingEpisode handles idempotent backup runs and --force', () 
   const textOnlyEp = { id: '2026-12-10', isDemo: false, audioUrl: null };
 
   assert.equal(shouldSkipExistingEpisode([dualEp], '2026-12-10')?.id, '2026-12-10');
-  assert.equal(shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10')?.id, '2026-12-10');
+  assert.equal(findEpisodeNeedingDeepBackfill([dualEp], '2026-12-10'), null);
+
+  assert.equal(shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10'), null);
+  assert.equal(findEpisodeNeedingDeepBackfill([quickOnlyEp], '2026-12-10')?.id, '2026-12-10');
+
   assert.equal(
     shouldSkipExistingEpisode([quickOnlyEp], '2026-12-10', { skipDeep: true })?.id,
     '2026-12-10'
   );
+  assert.equal(findEpisodeNeedingDeepBackfill([quickOnlyEp], '2026-12-10', { skipDeep: true }), null);
+
   assert.equal(shouldSkipExistingEpisode([dualEp], '2026-12-10', { force: true }), null);
+  assert.equal(findEpisodeNeedingDeepBackfill([quickOnlyEp], '2026-12-10', { force: true }), null);
+
   assert.equal(shouldSkipExistingEpisode([demoEp], '2026-12-10'), null);
   assert.equal(shouldSkipExistingEpisode([textOnlyEp], '2026-12-10', { skipTts: false }), null);
-  assert.equal(shouldSkipExistingEpisode([textOnlyEp], '2026-12-10', { skipTts: true })?.id, '2026-12-10');
+  assert.equal(
+    shouldSkipExistingEpisode([textOnlyEp], '2026-12-10', { skipTts: true, skipDeep: true })?.id,
+    '2026-12-10'
+  );
 });
 
 async function dispatchHttp(server, reqPath, headers = {}) {
@@ -539,6 +628,63 @@ test('End-to-end mock CLI run and HTTP 206 Range preview server', async () => {
     assert.ok(updatedFeed.includes(revoicedEp.audioUrl));
     const updatedDeepFeed = await fs.readFile(path.join(tmpPublic, 'feed-deep.xml'), 'utf8');
     assert.ok(updatedDeepFeed.includes(revoicedEp.deepAudioUrl));
+
+    // Backfill Deep Dive automatically when Quick Briefing exists without Deep Dive
+    await execFileAsync(
+      process.execPath,
+      [
+        path.join(PROJECT_ROOT, 'scripts/generate.mjs'),
+        '--mock',
+        '--skip-deep',
+        '--date=2026-12-14',
+        `--out-dir=${tmpPublic}`,
+      ],
+      { cwd: PROJECT_ROOT }
+    );
+
+    const quickOnlyManifest = JSON.parse(
+      await fs.readFile(path.join(tmpPublic, 'data/episodes.json'), 'utf8')
+    );
+    const dec14QuickOnly = quickOnlyManifest.episodes.find((item) => item.id === '2026-12-14');
+    assert.ok(dec14QuickOnly.audioUrl?.startsWith('/episodes/2026-12-14.'));
+    assert.equal(dec14QuickOnly.deepAudioUrl, null);
+    assert.equal(dec14QuickOnly.deepScript, null);
+
+    await execFileAsync(
+      process.execPath,
+      [
+        path.join(PROJECT_ROOT, 'scripts/generate.mjs'),
+        '--mock',
+        '--date=2026-12-14',
+        `--out-dir=${tmpPublic}`,
+      ],
+      { cwd: PROJECT_ROOT }
+    );
+
+    const backfilledManifest = JSON.parse(
+      await fs.readFile(path.join(tmpPublic, 'data/episodes.json'), 'utf8')
+    );
+    const dec14Backfilled = backfilledManifest.episodes.find((item) => item.id === '2026-12-14');
+    assert.equal(dec14Backfilled.audioUrl, dec14QuickOnly.audioUrl);
+    assert.equal(dec14Backfilled.script, dec14QuickOnly.script);
+    assert.equal(dec14Backfilled.publishedAt, dec14QuickOnly.publishedAt);
+    assert.ok(dec14Backfilled.deepAudioUrl?.startsWith('/episodes/2026-12-14-deep.'));
+    assert.ok(dec14Backfilled.deepScript?.length > 100);
+
+    const backfilledDeepFeed = await fs.readFile(path.join(tmpPublic, 'feed-deep.xml'), 'utf8');
+    assert.ok(backfilledDeepFeed.includes(dec14Backfilled.deepAudioUrl));
+
+    const thirdRun = await execFileAsync(
+      process.execPath,
+      [
+        path.join(PROJECT_ROOT, 'scripts/generate.mjs'),
+        '--mock',
+        '--date=2026-12-14',
+        `--out-dir=${tmpPublic}`,
+      ],
+      { cwd: PROJECT_ROOT }
+    );
+    assert.ok(thirdRun.stdout.includes('skipping regeneration'));
   } finally {
     await fs.rm(tmpPublic, { recursive: true, force: true });
   }
