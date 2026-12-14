@@ -1,7 +1,62 @@
 {
-  "updatedAt": "2026-12-13T01:14:43.841Z",
+  "updatedAt": "2026-12-14T09:48:19.389Z",
   "siteUrl": "https://rxpulse-daily-123.web.app",
   "episodes": [
+    {
+      "id": "2026-12-14",
+      "date": "2026-12-14",
+      "publishedAt": "2026-12-14T09:48:19.220Z",
+      "title": "RxPulse Daily: Safety-Net AI, Administrative Platforms, and Trial Tech",
+      "summary": "Welcome to RxPulse Daily for Monday, December 14, 2026. Today we cover how safety-net hospitals are evaluating AI implementation, new funding for administrative health tech, and the latest advancements in clinical trial protocol platforms.",
+      "audioUrl": "/episodes/2026-12-14.mp3",
+      "audioMimeType": "audio/mpeg",
+      "audioSizeBytes": 1095068,
+      "durationSeconds": 182,
+      "deepAudioUrl": null,
+      "deepAudioMimeType": null,
+      "deepAudioSizeBytes": 0,
+      "deepDurationSeconds": 0,
+      "highlights": [
+        {
+          "title": "AI could make the biggest impact at safety-net hospitals. Can they implement it safely?",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/2026/12/14/deploying-ai-tools-safety-net-hospitals-lessons-parkland-health/?utm_campaign=rss",
+          "category": "Hospital Operations",
+          "takeaway": "While safety-net hospitals stand to benefit greatly from artificial intelligence, limited financial resources raise serious questions about safe and equitable implementation."
+        },
+        {
+          "title": "Ascertain Raises $24M to Expand Agentic AI Platform for Healthcare Administration",
+          "source": "Digital Health News",
+          "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPWnRqVjdJSExNcF9LZHNVOW9tZU5PT3FuZC1zcVZpR184elRaN3k4eU1DZ3Y1S3BzdWdoZGZMSnFIVjlaMmx1V0wwVGdtVU1GTkFZUjhJdzVwZHhxWVo3TEhKOHpnc0VZRDBnNlBzMTBPODBqUERqSzVlYnRwQ21IODJQc2k3NHlZLURGRG1mc1Y4b1E3MmtpWTl6SHljd1hXVkstbktzd2twRGZXVjhqVFpSbXg?oc=5",
+          "category": "Healthcare & Clinical AI",
+          "takeaway": "Ascertain's fresh funding round highlights the growing market appetite for agentic AI tools designed to automate burdensome healthcare administrative paperwork."
+        },
+        {
+          "title": "YPrime Uses AI to Accelerate Clinical Trial Protocol Amendments",
+          "source": "The Clinical Trial Vanguard",
+          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPZFZMemtrc3U2R2Z6bDdVemliRzZVRF92QU9TZ3FmNnZsTGVHQ3JTNkliYjc4Q2dWNHo3NlFtVWRwSGN6bGVhT2JvZEpHNFdHWTcyZVp2LTRZSXBIMzlyaEN3X2hDeExBYldmQUxHNUYzcmQ2XzZXUUVkOEpNU3Zfbk5Fclc3SldVMWVkLXZKWGFCNWJNQ1E2VnhEN3Y0ZC1BTWp1ZWVXQ1BMcEk?oc=5",
+          "category": "Clinical Trials",
+          "takeaway": "YPrime is leveraging artificial intelligence to streamline and expedite complex clinical trial protocol amendments, saving valuable time for researchers."
+        },
+        {
+          "title": "AI + Extracellular Vesicle Technology Platform Yihang Biotech Completes Series B First Close",
+          "source": "36Kr",
+          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1HcXhGbE40ekFLUzloZTdEazlYVVJJLVk5Tk11cjBmX3FSWF9ZOXJvWUJFaEFienlKZFY3ckhFWTZrZFBNVW9EQ3l3SEt1OE5fNGxj?oc=5",
+          "category": "Drug Discovery",
+          "takeaway": "Yihang Biotech has successfully closed the first tranche of its Series B financing to back its integrated artificial intelligence and extracellular vesicle platform."
+        },
+        {
+          "title": "PathKey.AI Develops TrialKey Tools for Clinical Trial Planning",
+          "source": "Kalkine",
+          "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQWGM1VW5mUnJNLUd2ODhrWFVDTG44NlhQUTJxTkdvVnVDV0xvbG9ldkFPY2ZqcEY0ZHdDV3pxQU1UaEtUQ3NHWTJmMUF5LS1hRjQ1ZFpTUGo5ZmNrb1h5M2VHQkZ3NDRGMlpuVFNibGlBOE81c2NQZnRSRjNWQldHM1doamVJX21BSnM1bFFkbXZVOXhvWk1PenJLanF5V2pfR1ExZ0hkZk1taXc?oc=5",
+          "category": "Clinical Trials",
+          "takeaway": "PathKey.AI is expanding its technological offerings with new TrialKey tools aimed at optimizing upfront clinical trial planning and design."
+        }
+      ],
+      "script": "Good morning, and welcome to RxPulse Daily for Monday, December 14, 2026. I am glad you are here with us today as we break down the latest shifts at the intersection of artificial intelligence, biotechnology, and healthcare delivery. Let us dive right into the stories making waves across the industry.\n\nWe start with a critical look at equity and implementation in hospital operations. A new report from STAT News examines how artificial intelligence could make its most profound impact at safety-net hospitals. These institutions care for vulnerable and under-resourced patient populations, meaning successful AI tools could dramatically improve outcomes. However, because safety-net hospitals operate with significantly fewer financial and technical resources, experts are asking a hard question: can they implement these advanced systems safely without widening existing healthcare disparities? It is a stark reminder that technology deployment is as much an economic and operational challenge as it is a clinical one.\n\nNext, let us look at the administrative side of medicine, where paperwork continues to drain provider time. Digital Health News reports that Ascertain has raised twenty-four million dollars to expand its agentic AI platform. The company is putting artificial intelligence directly on healthcare paperwork duty, targeting the heavy administrative burdens that plague modern health systems. By automating routine documentation and workflow tasks, platforms like Ascertain aim to give clinicians more time back for direct patient care.\n\nTurning to clinical trials, two separate developments highlight how tech is reshaping drug development pipelines. First, The Clinical Trial Vanguard notes that YPrime is applying artificial intelligence to accelerate clinical trial protocol amendments. Protocol changes are notoriously time-consuming and prone to bottlenecks, making them prime targets for automation. Meanwhile, according to Kalkine, PathKey.AI has developed new TrialKey tools designed to assist researchers with upfront clinical trial planning. Together, these tools underscore a broader industry push to use predictive algorithms to make clinical research faster, cheaper, and more precise.\n\nFinally, in the biotech discovery space, 36Kr reports that Yihang Biotech has completed the first close of its Series B funding round. Backed by institutional investors including the Bozhou Life Health Industry Fund and the Tiantu Beauty Industry Pilot Fund, Yihang is scaling its integrated artificial intelligence and extracellular vesicle technology platform. Combining AI with cutting-edge biological delivery systems continues to attract strong venture capital interest as investors look for the next breakthrough in targeted therapeutics.\n\nThat wraps up today's briefing on artificial intelligence in healthcare and biotech. Thank you for tuning in to RxPulse Daily. Be sure to subscribe, share with a colleague, and join us back here tomorrow for your next update.",
+      "deepScript": null,
+      "isDemo": false
+    },
     {
       "id": "2026-12-13",
       "date": "2026-12-13",
