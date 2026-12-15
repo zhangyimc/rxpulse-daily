@@ -1,7 +1,62 @@
 {
-  "updatedAt": "2026-12-14T21:28:30.650Z",
+  "updatedAt": "2026-12-15T09:50:04.415Z",
   "siteUrl": "https://rxpulse-daily-123.web.app",
   "episodes": [
+    {
+      "id": "2026-12-15",
+      "date": "2026-12-15",
+      "publishedAt": "2026-12-15T09:50:04.408Z",
+      "title": "RxPulse Daily: AI Biotech Arms & Hospital Automation",
+      "summary": "Today's briefing explores a major surge in healthcare cyber breaches tied to AI threats, innovative funding and expansions in AI drug discovery, and new hospital operational tools ranging from smart beds to regional demand forecasting.",
+      "audioUrl": "/episodes/2026-12-15.mp3",
+      "audioMimeType": "audio/mpeg",
+      "audioSizeBytes": 745724,
+      "durationSeconds": 124,
+      "deepAudioUrl": "/episodes/2026-12-15-deep.mp3",
+      "deepAudioMimeType": "audio/mpeg",
+      "deepAudioSizeBytes": 2406620,
+      "deepDurationSeconds": 401,
+      "highlights": [
+        {
+          "title": "Novo Veterans Join Danish AI Biotech as External Discovery Arm",
+          "source": "MedWatch",
+          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE90SUY0MFVzaXhVeHVhUFlFbDUxT2pXcGc4aFJGc0lLN2tjbHY0TXJXOURTUldrU1E4Tzk0cTU1TzgtaUZlWGJJVmxUdkJldFVhVVBJOGFfRER5RTJxbnU3UHhfek1PUW9uMXdIeldhOA?oc=5",
+          "category": "Drug Discovery",
+          "takeaway": "Experienced industry leadership is backing a new Danish biotech aimed at functioning as pharma's external discovery engine."
+        },
+        {
+          "title": "Healthcare Cyber Breaches Surge 144% Amid Escalating AI Threats",
+          "source": "www.itij.com",
+          "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQNzI0VVBaS3JRQ2dtbTFsMTRNZHkxQXg5ZTRJQklmTUl5eVMwcV9KRi0wa0VZME9ia194OXhWb1BpalBMekx0bERMNklFMU5ZMWxHLW1XTzAyT25VZzZGNjRDQ0lWWVFxQmhldzltNTBGRzdSNnhMU2gxbUdsVDU4cUZLR0dTOUdZNFNnTllnUkdpZw?oc=5",
+          "category": "Health Systems",
+          "takeaway": "A dramatic 144 percent surge in healthcare cyber breaches highlights growing vulnerabilities as malicious AI threats escalate."
+        },
+        {
+          "title": "Iambic Therapeutics Expands AI Drug Discovery Platform and Pipeline",
+          "source": "Kalkine",
+          "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPM29DN05PYTgyWEdUUEZCWG04VmZvVDZYdU84MFJtdGR5bUh3d1FmNlRYd2dNdEtRbVItUExidFF3T2pJVGR4V3gzVXotbmFyVnBtTVFVVlk4YWZRSlpTSnItUnRhZDR1amJjUXp6cjdVM1dxdlV2VGkzbXZ5ZDBpZVdidkMzMC0wSk9rUm1HelVZdEJJNTVQT2thaHo4dHptUnZjcE9md0VkSS1Fb1MtOEN2RVZZeUN3WXBaRkkwNzVtcFpFeHo3MFpPSGowY2phRk5TbTVFNUprWHdhZnRPSGktRXVienc?oc=5",
+          "category": "Drug Discovery",
+          "takeaway": "Market gains reflect confidence as Iambic broadens both its proprietary AI discovery platform and active clinical pipeline."
+        },
+        {
+          "title": "Current Health Raises $17M for AI Platform in Advanced Cancer Therapies",
+          "source": "Fierce Healthcare",
+          "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYTVmN2dqTjFSM1FMeEdJY3dfdW5ZZEYzblJ0d0JDYzRsc2ZYdktPMjJGbWJsYXVyMHFEaWxPblpoeFpMZl80TWtmTVJlbUtZTFJ5bXpwVm8zd2pRNlNMOE1yVmpFVkc4cTdrU3o4NjV1bm4ydGxkT3pUUXJ0YzVFek1DMUhKZkFmLTVaRlBqVFZ1Mmd3OU1PWmNUalVINkltODlhNHA0WE5fWXE5aXlVRUQ1bUo?oc=5",
+          "category": "Clinical AI",
+          "takeaway": "Current Health has secured $17 million to scale its specialized AI platform aimed at supporting advanced oncology treatments."
+        },
+        {
+          "title": "Semyung General Hospital Deploys AI Smart Bed Monitoring Across Wards",
+          "source": "헬스조선",
+          "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPSFVvS294bm5SSXVjWE9qUTEtRmlpT05oOUQxcnF5a1d5SXZWc29xMVJVa1d3NktZNHJOdVdVYU15ZUtXLXROWU93RXktdml6Q1NNMWJiREotZkhZLXhJVnhTc250X05xbkJEWWxZY2ZCSzZuLWZKVm9VaXlzNjdFdFdpUU1hNUk5SFE?oc=5",
+          "category": "Health Systems",
+          "takeaway": "Practical hospital automation takes root as Semyung General introduces continuous AI smart bed monitoring in all wards."
+        }
+      ],
+      "script": "Good morning and welcome to RxPulse Daily for Tuesday, December 15, 2026. We're tracking the latest intersections of artificial intelligence, pharmaceuticals, and healthcare systems. Let's dive right into today's top stories.\n\nWe start in Denmark, where seasoned veterans from Novo have joined a new AI-focused biotech aiming to act as an external discovery arm for the broader pharmaceutical industry. By combining deep drug development experience with advanced machine learning, the startup hopes to streamline how big pharma sources early-stage molecules. It's an interesting nod to how externalized, AI-driven partnerships continue to reshape traditional pipelines.\n\nMeanwhile, operational and cybersecurity challenges are hitting healthcare systems hard. A new report shows that healthcare cyber breaches have surged by an alarming 144 percent, fueled directly by escalating AI-driven threat tactics. As hospitals adopt more connected devices and intelligent workflows, securing these digital infrastructures has become an urgent clinical priority.\n\nIn drug discovery markets, Iambic Therapeutics saw its shares gain ground as the company successfully expanded its proprietary AI drug discovery platform alongside its clinical pipeline. The market response highlights a growing confidence in platforms that move efficiently from computational design into active clinical testing.\n\nOn the funding front, Current Health has pulled in seventeen million dollars to scale its AI platform specifically designed for advanced cancer therapies. This capital injection will help expand remote monitoring and analytical capabilities for oncology patients undergoing complex treatments.\n\nFinally, hospital operations are seeing direct automation on the ground. Semyung General Hospital has introduced AI smart bed monitoring across all of its wards, aiming to enhance patient safety and streamline nursing workflows through continuous, intelligent observation.\n\nThat wraps up today's edition of RxPulse Daily. Thank you for listening, and be sure to check back tomorrow for more updates on how AI is transforming healthcare and biotech.",
+      "deepScript": "Good morning and welcome to RxPulse Daily's Deep Dive Edition for Tuesday, December 15, 2026. I'm your host, and it's wonderful to have you with us as we unpack the major shifts shaping artificial intelligence in pharmaceuticals, biotech, healthcare, and clinical medicine.\n\nToday, we're looking at a fascinating mix of industry realignments and clinical deployments. We'll start in Denmark, where seasoned pharma veterans are backing a new AI-powered biotech designed to serve as an external discovery engine for major players. Then, we'll examine a concerning milestone in healthcare security: a dramatic 144 percent surge in cyber breaches tied directly to escalating AI threats.\n\nLater in the hour, we'll dive into new funding rounds for oncology AI platforms and explore how hospitals are moving automation out of the administrative office and right to the bedside, from continuous smart bed monitoring to regional patient demand forecasting. Let's get right into it.\n\nOur first major stop is the drug discovery sector, where a new Danish biotech is launching with serious industry pedigree. According to MedWatch, a team of Novo veterans has joined forces to launch an AI-driven venture that aims to function as pharma's external discovery arm. In an ecosystem where big pharmaceutical companies are constantly looking to externalize risk and tap into agile, tech-forward platforms, this model is turning heads. Instead of building massive internal pipelines from scratch, this new player is positioning itself as a plug-and-play discovery engine. By combining decades of traditional drug development experience with cutting-edge machine learning, they're hoping to bridge the gap between silicon-based target identification and wet-lab validation, offering major pharma a streamlined path to novel molecules.\n\nSpeaking of momentum in drug discovery, Iambic Therapeutics is making headlines this week over on the Nasdaq. Kalkine reports that Iambic shares are gaining ground as the company successfully expands both its proprietary AI discovery platform and its active clinical pipeline. This growth highlights a broader market trend where investors are rewarding AI biotech firms that can move past theoretical platform validation and actually push molecules into the clinic. When an AI drug hunter broadens its clinical pipeline, it signals to the market that their computational models aren't just generating interesting pre-clinical data, but are producing viable, differentiated therapeutic candidates capable of surviving human trials.\n\nShifting gears from discovery to the harsh realities of health systems operations, we have to talk about cybersecurity. A new report highlighted by ITIJ reveals that healthcare cyber breaches surged by a staggering 144 percent amid escalating AI threats. As healthcare organizations increasingly adopt interconnected machine learning models, cloud electronic health records, and automated patient management systems, they are also expanding their digital attack surface. Malicious actors are leveraging AI to automate phishing campaigns, probe network vulnerabilities, and execute ransomware attacks with unprecedented speed and sophistication. This massive spike underscores an urgent industry truth: you cannot scale clinical AI without simultaneously hardening enterprise infrastructure and investing heavily in security governance.\n\nFortunately, innovation in healthcare is also flowing toward high-stakes clinical care and hospital automation. Over in oncology, Current Health has secured seventeen million dollars in new funding to scale its specialized AI platform for advanced cancer therapies, as reported by Fierce Healthcare. Advanced cancer treatments require hyper-vigilant monitoring and rapid management of severe adverse events. By bringing specialized AI into the fold, Current Health aims to help care teams track patient trajectories more closely, optimize complex therapeutic regimens, and catch complications before they escalate into hospitalizations.\n\nMeanwhile, hospital automation is moving directly into inpatient wards. Semyung General Hospital has officially deployed continuous AI smart bed monitoring across all its wards, according to 헬스조선. Rather than relying solely on periodic nurse rounds, these smart beds use ambient sensors and machine learning algorithms to track patient movement, vital signs, and potential fall risks in real time. It is a practical, ground-level application of hospital automation that directly addresses chronic nursing shortages while significantly improving patient safety.\n\nNow, let's turn to our rapid-fire radar to catch a few more notable developments crossing our desk this morning. In South Korea, Ajou University Hospital has unveiled a three-minute AI tool designed to measure brain age and assess dementia risk quickly during routine visits, offering a powerful new screening modality for aging populations. Over in Europe, Tech.eu reports that Amorphous has raised 2.3 million dollars to analyze hospital patient data using AI, targeting operational bottlenecks and clinical efficiency. And finally, NEURA Robotics has kicked off hospital field tests for automated bed transport, signaling that physical robotics and AI are starting to shoulder heavy logistical burdens inside clinical facilities.\n\nWhen you tie all of these pieces together, today's picture is remarkably clear. The healthcare and pharmaceutical sectors are walking a very deliberate tightrope in late 2026. On one hand, we're seeing breathtaking leaps in computational drug discovery, specialized oncology platforms, and bedside automation that promise to redefine patient care. On the other hand, the rapid adoption of these technologies is exposing critical vulnerabilities, evidenced by soaring cyber threats and the immense pressure on infrastructure governance.\n\nSuccess in this landscape isn't just about who has the most sophisticated algorithm. It's about who can balance innovation with ironclad security, clinical validation, and seamless workflow integration.\n\nThat's all for today's Deep Dive Edition of RxPulse Daily. Thank you so much for spending your morning with us. If you found this briefing valuable, share it with a colleague, and be sure to check back tomorrow morning for your latest update on AI in medicine. Have a wonderful Tuesday.",
+      "isDemo": false
+    },
     {
       "id": "2026-12-14",
       "date": "2026-12-14",
