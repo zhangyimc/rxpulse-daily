@@ -214,7 +214,7 @@ function createMockBriefing(dateStr, articles) {
   ].join('\n\n');
 
   return {
-    title: `AI Drug Optimization, FDA Adaptive Guidance & Pathology Stratification (${dateStr})`,
+    title: 'AI Drug Optimization, FDA Adaptive Guidance & Pathology Stratification',
     summary:
       'Today’s briefing covers multimodal drug design acceleration, updated FDA lifecycle rules for adaptive clinical AI, digital pathology trial stratification, and ambient charting in hospitals.',
     highlights,
@@ -330,7 +330,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
   const textModel = process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite';
   const ttsModel = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts';
   const ttsVoice = process.env.GEMINI_TTS_VOICE || 'Sulafat';
-  const lookbackHours = Number.parseInt(process.env.LOOKBACK_HOURS || '48', 10) || 48;
+  const lookbackHours = Number.parseInt(process.env.LOOKBACK_HOURS || '24', 10) || 24;
 
   console.log(`[rxpulse] Date: ${opts.date} | OutDir: ${opts.outDir}`);
   if (opts.mock) console.log('[rxpulse] Running in --mock offline mode.');
@@ -470,7 +470,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
             const fetched = await fetchDailyNews({ lookbackHours, maxItems: 25 });
             deepArticles = fetched.articles;
             console.log(
-              `[rxpulse] RSS fetched for Deep Dive backfill: ${fetched.stats.selectedCount} selected from ${fetched.stats.succeededFeeds}/${fetched.stats.totalFeeds} feeds.`
+              `[rxpulse] RSS fetched for Deep Dive backfill: ${fetched.stats.selectedCount} selected from ${fetched.stats.succeededFeeds}/${fetched.stats.totalFeeds} feeds (window: ${fetched.stats.effectiveWindowHours || lookbackHours}h).`
             );
             if (deepArticles.length === 0) {
               deepArticles = briefingForDeep.highlights.map((h) => ({
@@ -566,7 +566,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
     articles = fetched.articles;
     rssStats = fetched.stats;
     console.log(
-      `[rxpulse] RSS fetched: ${rssStats.selectedCount} selected from ${rssStats.succeededFeeds}/${rssStats.totalFeeds} feeds.`
+      `[rxpulse] RSS fetched: ${rssStats.selectedCount} selected from ${rssStats.succeededFeeds}/${rssStats.totalFeeds} feeds (window: ${rssStats.effectiveWindowHours || lookbackHours}h).`
     );
   }
 
