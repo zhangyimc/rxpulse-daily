@@ -107,6 +107,26 @@ function formatEpisodeDate(dateStr) {
   }).format(d);
 }
 
+const TITLE_DATE_PAREN_RE =
+  /\s*\((?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+)?(?:\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*\d{4})?)\)\s*$/i;
+const TITLE_DATE_SUFFIX_RE =
+  /\s*(?:[-–—:|,]+|\b(?:on|for|of)\b)\s*(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+)?(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*\d{4})?|\d{4}-\d{2}-\d{2})\s*$/i;
+
+function cleanEpisodeTitle(rawTitle) {
+  let title = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+  if (!title) return '';
+  let prev;
+  do {
+    prev = title;
+    title = title
+      .replace(TITLE_DATE_PAREN_RE, '')
+      .replace(TITLE_DATE_SUFFIX_RE, '')
+      .replace(/[\s\-–—:|,]+$/, '')
+      .trim();
+  } while (title && title !== prev);
+  return title || String(rawTitle || '').trim();
+}
+
 function formatTime(seconds) {
   const s = Math.max(0, Math.floor(seconds || 0));
   const mins = Math.floor(s / 60);
@@ -362,7 +382,7 @@ function setupMediaSession(ep) {
   const ed = getEditionFields(ep);
   const editionTag = ed.edition === 'deep' ? 'Deep Dive' : 'Quick Briefing';
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: `${ep.title} · ${editionTag}`,
+    title: `${cleanEpisodeTitle(ep.title)} · ${editionTag}`,
     artist: 'RxPulse Daily',
     album: `AI in Pharma & Medicine · ${ep.date}`,
     artwork: [{ src: '/icons/icon.svg', sizes: '512x512', type: 'image/svg+xml' }],
@@ -526,7 +546,6 @@ function renderTranscript(script = '') {
 }
 
 function renderArchive() {
-  const progressMap = loadProgressMap();
   const visibleEpisodes = state.episodes.slice(0, 15);
   els.archiveCount.textContent = `${visibleEpisodes.length} episode${visibleEpisodes.length === 1 ? '' : 's'}`;
   els.archiveList.innerHTML = '';
@@ -551,24 +570,11 @@ function renderArchive() {
       dateSpan.appendChild(latestTag);
     }
 
-    const activeEd = hasDeepEdition(ep) && state.activeEdition === 'deep' ? 'deep' : 'quick';
-    const prog = getSavedProgress(progressMap, ep.id, activeEd);
-    const baseDurLabel =
-      ep.deepDurationSeconds > 0
-        ? `${formatTime(ep.durationSeconds || 0)} · Deep Dive ${formatTime(ep.deepDurationSeconds)}`
-        : formatTime(ep.durationSeconds || 0);
-    const activeDurLabel = formatTime(
-      (activeEd === 'deep' ? ep.deepDurationSeconds : ep.durationSeconds) || 0
-    );
-    const statusSpan = document.createElement('span');
-    statusSpan.textContent =
-      prog && prog.seconds > 5 ? `${formatTime(prog.seconds)} / ${activeDurLabel}` : baseDurLabel;
-
-    top.append(dateSpan, statusSpan);
+    top.append(dateSpan);
 
     const titleDiv = document.createElement('div');
     titleDiv.className = 'archive-item-title';
-    titleDiv.textContent = ep.title;
+    titleDiv.textContent = cleanEpisodeTitle(ep.title);
 
     btn.append(top, titleDiv);
     btn.addEventListener('click', () => {
@@ -625,7 +631,7 @@ function selectEpisode(episodeId, { autoplay = false, edition = null } = {}) {
   els.audioModeBadge.textContent = 'Browser Voice Preview';
   els.audioModeBadge.classList.toggle('hidden', Boolean(ed.audioUrl));
   els.demoBanner.classList.toggle('hidden', !ep.isDemo);
-  els.episodeTitle.textContent = ep.title;
+  els.episodeTitle.textContent = cleanEpisodeTitle(ep.title);
   els.episodeSummary.textContent = ep.summary;
 
   const progressMap = loadProgressMap();
@@ -640,7 +646,7 @@ function selectEpisode(episodeId, { autoplay = false, edition = null } = {}) {
   renderWaveformBars(`${ep.id}:${activeEdition}`);
   updateWaveformProgress(savedSeconds, estDuration);
   if (els.miniTitle) {
-    els.miniTitle.textContent = ep.title;
+    els.miniTitle.textContent = cleanEpisodeTitle(ep.title);
   }
   syncMiniPlayerVisibility();
 
@@ -768,7 +774,6 @@ function bindEvents() {
         els.audioEl.duration,
         state.activeEdition
       );
-      renderArchive();
     }
   });
   els.audioEl?.addEventListener('loadedmetadata', () => {
