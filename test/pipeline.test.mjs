@@ -19,11 +19,12 @@ import {
   extractPcmFromInlineData,
   formatBroadcastDate,
   generateDeepDiveScript,
+  sanitizeEpisodeTitle,
   splitScriptForTts,
   synthesizeSpeechChunks,
 } from '../scripts/lib/gemini.mjs';
 import { generatePodcastRss } from '../scripts/lib/podcast-rss.mjs';
-import { dedupeArticles, isAiPharmaRelevant, parseFeedXml } from '../scripts/lib/rss.mjs';
+import { dedupeArticles, fetchDailyNews, isAiPharmaRelevant, parseFeedXml } from '../scripts/lib/rss.mjs';
 import { pruneOldAudioFiles, upsertEpisode } from '../scripts/lib/storage.mjs';
 import {
   findEpisodeNeedingDeepBackfill,
@@ -85,6 +86,63 @@ test('RSS 2.0 & Atom parsing, AI relevance filter, and deduplication', () => {
 
   const deduped = dedupeArticles(relevant);
   assert.equal(deduped.length, 2);
+});
+
+test('fetchDailyNews prioritizes past 24h stories and widens to 48h only when sparse', async () => {
+  const nowMs = Date.parse('2026-12-16T09:45:00Z');
+  const buildRss = (entries) => `<?xml version="1.0"?>
+    <rss version="2.0"><channel>
+      ${entries
+        .map(
+          (e) => `<item>
+            <title>${e.title}</title>
+            <link>https://example.com/${e.slug}</link>
+            <pubDate>${new Date(nowMs - e.ageHours * 3600 * 1000).toUTCString()}</pubDate>
+            <description>AI clinical trial update.</description>
+          </item>`
+        )
+        .join('')}
+    </channel></rss>`;
+
+  const busyXml = buildRss([
+    { title: 'AI Trial Story 1', slug: 's1', ageHours: 2 },
+    { title: 'AI Trial Story 2', slug: 's2', ageHours: 6 },
+    { title: 'AI Trial Story 3', slug: 's3', ageHours: 12 },
+    { title: 'AI Trial Story 4', slug: 's4', ageHours: 18 },
+    { title: 'AI Trial Story 5', slug: 's5', ageHours: 23 },
+    { title: 'AI Trial Story Old 30h', slug: 's-old', ageHours: 30 },
+  ]);
+
+  const primaryRes = await fetchDailyNews({
+    feeds: [{ name: 'MockFeed', url: 'https://example.com/busy.xml', preFiltered: true }],
+    nowMs,
+    fetchImpl: async () => new Response(busyXml, { status: 200 }),
+  });
+
+  assert.equal(primaryRes.stats.usedFallbackWindow, false);
+  assert.equal(primaryRes.stats.effectiveWindowHours, 24);
+  assert.equal(primaryRes.articles.length, 5);
+  assert.ok(primaryRes.articles.every((a) => a.title !== 'AI Trial Story Old 30h'));
+
+  const quietXml = buildRss([
+    { title: 'AI Fresh Story 1', slug: 'q1', ageHours: 4 },
+    { title: 'AI Fresh Story 2', slug: 'q2', ageHours: 14 },
+    { title: 'AI 36h Story 3', slug: 'q3', ageHours: 32 },
+    { title: 'AI 36h Story 4', slug: 'q4', ageHours: 38 },
+    { title: 'AI 36h Story 5', slug: 'q5', ageHours: 44 },
+    { title: 'AI Too Old 100h', slug: 'q-old', ageHours: 100 },
+  ]);
+
+  const fallbackRes = await fetchDailyNews({
+    feeds: [{ name: 'MockFeed', url: 'https://example.com/quiet.xml', preFiltered: true }],
+    nowMs,
+    fetchImpl: async () => new Response(quietXml, { status: 200 }),
+  });
+
+  assert.equal(fallbackRes.stats.usedFallbackWindow, true);
+  assert.equal(fallbackRes.stats.effectiveWindowHours, 48);
+  assert.equal(fallbackRes.articles.length, 5);
+  assert.ok(fallbackRes.articles.every((a) => a.title !== 'AI Too Old 100h'));
 });
 
 test('PCM concatenation, WAV header validation, duration, and local audio encoding', async () => {
@@ -458,6 +516,22 @@ test('generateDeepDiveScript falls back to next text model on HTTP 503', async (
   assert.ok(calls[0].includes('gemini-3.5-flash-lite'));
   assert.ok(calls[5].includes('gemini-3.6-flash'));
   assert.equal(result.deepScript, 'Good morning, welcome to the RxPulse Daily Deep Dive.');
+});
+
+test('sanitizeEpisodeTitle strips trailing dates while preserving headlines', () => {
+  assert.equal(
+    sanitizeEpisodeTitle('RxPulse Daily: Clinical Realities and AI Limits on December 16, 2026'),
+    'RxPulse Daily: Clinical Realities and AI Limits'
+  );
+  assert.equal(
+    sanitizeEpisodeTitle('RxPulse Daily: AI in Healthcare and Pharma for December 13, 2026'),
+    'RxPulse Daily: AI in Healthcare and Pharma'
+  );
+  assert.equal(sanitizeEpisodeTitle('AI Drug Optimization (2026-12-09)'), 'AI Drug Optimization');
+  assert.equal(
+    sanitizeEpisodeTitle('RxPulse Daily: AI Biotech Arms & Hospital Automation'),
+    'RxPulse Daily: AI Biotech Arms & Hospital Automation'
+  );
 });
 
 test('shouldSkipExistingEpisode and findEpisodeNeedingDeepBackfill handle backup runs and --force', () => {
