@@ -110,6 +110,32 @@ export function formatBroadcastDate(dateStr) {
   }).format(d);
 }
 
+const EPISODE_TITLE_DATE_PAREN_RE =
+  /\s*\((?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+)?(?:\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*\d{4})?)\)\s*$/i;
+const EPISODE_TITLE_DATE_SUFFIX_RE =
+  /\s*(?:[-–—:|,]+|\b(?:on|for|of)\b)\s*(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+)?(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s*\d{4})?|\d{4}-\d{2}-\d{2})\s*$/i;
+
+/**
+ * Strip trailing broadcast dates (e.g. "on December 16, 2026" or "(2026-12-09)")
+ * from an episode headline while preserving the core title.
+ * @param {string} rawTitle
+ * @returns {string}
+ */
+export function sanitizeEpisodeTitle(rawTitle) {
+  let title = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+  if (!title) return '';
+  let prev;
+  do {
+    prev = title;
+    title = title
+      .replace(EPISODE_TITLE_DATE_PAREN_RE, '')
+      .replace(EPISODE_TITLE_DATE_SUFFIX_RE, '')
+      .replace(/[\s\-–—:|,]+$/, '')
+      .trim();
+  } while (title && title !== prev);
+  return title || String(rawTitle || '').trim();
+}
+
 /**
  * Generate a structured daily briefing JSON + radio script from RSS articles.
  * @param {object} params
@@ -211,13 +237,13 @@ export async function generateBriefingScript({
 
 Date of broadcast: ${formattedDate} (ISO: ${dateStr})
 
-Below are today's candidate news stories gathered from public feeds:
+Below are candidate news stories published within the past 24 hours gathered from public feeds:
 ${formattedArticles}
 
 Instructions:
 1. Select the 4 to 6 most impactful, non-redundant stories specifically about AI in pharma, drug discovery, clinical trials, diagnostics, hospital operations, medical devices, or health policy.
 2. Produce a valid JSON object matching the schema:
-   - "title": Crisp episode headline (max 80 characters).
+   - "title": Crisp episode headline (max 80 characters) summarizing the top themes. Do NOT include any date, day of the week, month, or year (e.g., no "on December 16, 2026" or "for Dec 16") — the app already displays the episode date separately.
    - "summary": 2 to 3 concise sentences summarizing the day's overarching theme.
    - "highlights": Array of 4 to 6 objects, each copying the exact "url" and "source" from the candidate list, with a clean "title", concise "category" (e.g., "Drug Discovery", "Clinical AI", "Regulatory & FDA", "Diagnostics", "Health Systems"), and a 1-2 sentence "takeaway" explaining why it matters.
    - "script": A complete single-host radio briefing script of roughly 550 to 750 words:
@@ -274,6 +300,8 @@ Instructions:
   if (!parsed.title || !parsed.script || !Array.isArray(parsed.highlights)) {
     throw new Error('Gemini JSON response missing required briefing fields.');
   }
+
+  parsed.title = sanitizeEpisodeTitle(parsed.title) || parsed.title.trim();
 
   return parsed;
 }
