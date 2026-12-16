@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 09:50:04 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 09:50:41 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>RxPulse Daily: Clinical Realities and AI Limits on December 16, 2026</title>
+      <description>Today on RxPulse Daily, we examine the practical boundaries of artificial intelligence in healthcare. From researchers laying bare biological limits at machine learning conferences to major policy pushes, clinical training firewalls, and new drug discovery releases, the industry is recalibrating expectations around AI.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-16&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-16-deep</guid>
+      <pubDate>Wed, 16 Dec 2026 09:50:41 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-16-deep.mp3" length="2601308" type="audio/mpeg" />
+      <itunes:duration>07:13</itunes:duration>
+      <itunes:summary>Today on RxPulse Daily, we examine the practical boundaries of artificial intelligence in healthcare. From researchers laying bare biological limits at machine learning conferences to major policy pushes, clinical training firewalls, and new drug discovery releases, the industry is recalibrating expectations around AI.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>RxPulse Daily: AI Biotech Arms &amp; Hospital Automation</title>
       <description>Today&apos;s briefing explores a major surge in healthcare cyber breaches tied to AI threats, innovative funding and expansions in AI drug discovery, and new hospital operational tools ranging from smart beds to regional demand forecasting.</description>
