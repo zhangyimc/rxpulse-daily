@@ -76,7 +76,7 @@ function unwrapCdata(str) {
 function extractTagContent(block, tagNames) {
   for (const tag of tagNames) {
     const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${escaped}>`, 'i');
+    const regex = new RegExp(`<${escaped}(?:\\s[^>]*)?>([\\s\\S]*?)<\/${escaped}>`, 'i');
     const match = block.match(regex);
     if (match && match[1]) {
       return match[1];
@@ -237,7 +237,7 @@ export function dedupeArticles(articles) {
  */
 export async function fetchDailyNews({
   feeds = FEEDS,
-  lookbackHours = 48,
+  lookbackHours = 24,
   maxItems = 25,
   nowMs = Date.now(),
   fetchImpl = fetch,
@@ -276,13 +276,34 @@ export async function fetchDailyNews({
   const relevant = allParsed.filter((article) => isAiPharmaRelevant(article));
   const deduped = dedupeArticles(relevant).sort((a, b) => b.publishedMs - a.publishedMs);
 
+  const maxFutureMs = nowMs + 6 * 3600 * 1000;
   const primaryCutoff = nowMs - lookbackHours * 3600 * 1000;
-  let windowed = deduped.filter((item) => !item.publishedMs || item.publishedMs >= primaryCutoff);
+  let windowed = deduped.filter(
+    (item) => item.publishedMs > 0 && item.publishedMs >= primaryCutoff && item.publishedMs <= maxFutureMs
+  );
   let usedFallbackWindow = false;
+  let effectiveWindowHours = lookbackHours;
 
   if (windowed.length < 5) {
-    const fallbackCutoff = nowMs - 168 * 3600 * 1000;
-    windowed = deduped.filter((item) => !item.publishedMs || item.publishedMs >= fallbackCutoff);
+    const midHours = Math.max(lookbackHours * 2, 48);
+    const midCutoff = nowMs - midHours * 3600 * 1000;
+    const midWindowed = deduped.filter(
+      (item) => item.publishedMs > 0 && item.publishedMs >= midCutoff && item.publishedMs <= maxFutureMs
+    );
+    if (midWindowed.length > windowed.length) {
+      windowed = midWindowed;
+      effectiveWindowHours = midHours;
+      usedFallbackWindow = true;
+    }
+  }
+
+  if (windowed.length < 5) {
+    const fallbackHours = Math.max(lookbackHours, 168);
+    const fallbackCutoff = nowMs - fallbackHours * 3600 * 1000;
+    windowed = deduped.filter(
+      (item) => !item.publishedMs || (item.publishedMs >= fallbackCutoff && item.publishedMs <= maxFutureMs)
+    );
+    effectiveWindowHours = fallbackHours;
     usedFallbackWindow = true;
   }
 
@@ -298,6 +319,8 @@ export async function fetchDailyNews({
       relevantCount: relevant.length,
       dedupedCount: deduped.length,
       selectedCount: finalArticles.length,
+      lookbackHours,
+      effectiveWindowHours,
       usedFallbackWindow,
     },
   };
