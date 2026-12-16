@@ -5,13 +5,13 @@
 export const FEEDS = [
   {
     name: 'Google News — AI Pharma & Drug Discovery',
-    url: 'https://news.google.com/rss/search?q=(%22artificial+intelligence%22+OR+%22AI%22+OR+%22machine+learning%22)+(pharma+OR+%22drug+discovery%22+OR+biotech+OR+%22clinical+trial%22)&hl=en-US&gl=US&ceid=US:en',
+    url: 'https://news.google.com/rss/search?q=(%22artificial+intelligence%22+OR+%22AI%22+OR+%22machine+learning%22)+(pharma+OR+%22drug+discovery%22+OR+biotech+OR+%22clinical+trial%22)+when:1d&hl=en-US&gl=US&ceid=US:en',
     category: 'Pharma & Drug Discovery',
     preFiltered: true,
   },
   {
     name: 'Google News — AI Healthcare & Medicine',
-    url: 'https://news.google.com/rss/search?q=(%22artificial+intelligence%22+OR+%22AI%22+OR+%22generative+AI%22)+(healthcare+OR+medicine+OR+FDA+OR+diagnostics+OR+hospital)&hl=en-US&gl=US&ceid=US:en',
+    url: 'https://news.google.com/rss/search?q=(%22artificial+intelligence%22+OR+%22AI%22+OR+%22generative+AI%22)+(healthcare+OR+medicine+OR+FDA+OR+diagnostics+OR+hospital)+when:1d&hl=en-US&gl=US&ceid=US:en',
     category: 'Healthcare & Clinical AI',
     preFiltered: true,
   },
