@@ -45,11 +45,28 @@ async function discoverModels({ apiKey, fetchImpl = fetch, kind = 'text' }) {
   }
 }
 
-async function fetchWithRetry(url, options, { fetchImpl = fetch, maxRetries = 4, baseDelayMs = 2000 } = {}) {
+function isTimeoutError(err) {
+  if (!err) return false;
+  return (
+    err.name === 'TimeoutError' ||
+    err.name === 'AbortError' ||
+    /aborted due to timeout|timed?\s*out/i.test(String(err.message || ''))
+  );
+}
+
+async function fetchWithRetry(
+  url,
+  options,
+  { fetchImpl = fetch, maxRetries = 4, baseDelayMs = 2000, timeoutMs = 0 } = {}
+) {
   let lastError;
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
     try {
-      const response = await fetchImpl(url, options);
+      const attemptOptions =
+        timeoutMs > 0 && !options?.signal
+          ? { ...options, signal: AbortSignal.timeout(timeoutMs) }
+          : options;
+      const response = await fetchImpl(url, attemptOptions);
       if (response.ok) {
         return response;
       }
@@ -80,7 +97,8 @@ async function fetchWithRetry(url, options, { fetchImpl = fetch, maxRetries = 4,
       await sleep(waitMs);
     } catch (err) {
       lastError = err;
-      if (err.retryable === false || attempt === maxRetries) break;
+      const timedOut = isTimeoutError(err);
+      if (err.retryable === false || (timedOut && attempt >= 1) || attempt === maxRetries) break;
       const waitMs = baseDelayMs * 2 ** attempt;
       console.warn(`[gemini] Request error (${err.message}), retrying in ${waitMs}ms...`);
       await sleep(waitMs);
@@ -174,13 +192,12 @@ async function requestGeminiStructuredJson({
             'x-goog-api-key': apiKey,
           },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(timeoutMs),
         },
-        { fetchImpl, baseDelayMs: retryDelayMs }
+        { fetchImpl, baseDelayMs: retryDelayMs, timeoutMs }
       );
       break;
     } catch (err) {
-      if (err.status === 404 || err.status === 429 || err.status >= 500) {
+      if (err.status === 404 || err.status === 429 || err.status >= 500 || isTimeoutError(err)) {
         if (idx === candidates.length - 1 && !discovered) {
           discovered = true;
           const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'text' })).filter(
@@ -192,8 +209,9 @@ async function requestGeminiStructuredJson({
           }
         }
         if (idx < candidates.length - 1) {
+          const reason = err.status ? `returned ${err.status}` : `timed out (${err.message})`;
           console.warn(
-            `[gemini] Text model "${candidate}" returned ${err.status}, falling back to "${candidates[idx + 1]}".`
+            `[gemini] Text model "${candidate}" ${reason}, falling back to "${candidates[idx + 1]}".`
           );
           continue;
         }
@@ -221,6 +239,8 @@ export async function generateBriefingScript({
   dateStr,
   model = 'gemini-3.5-flash-lite',
   fetchImpl = fetch,
+  retryDelayMs = 2000,
+  timeoutMs = 90000,
 }) {
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is required for live script generation.');
@@ -295,7 +315,8 @@ Instructions:
     body,
     model,
     fetchImpl,
-    timeoutMs: 60000,
+    timeoutMs,
+    retryDelayMs,
   });
   if (!parsed.title || !parsed.script || !Array.isArray(parsed.highlights)) {
     throw new Error('Gemini JSON response missing required briefing fields.');
@@ -588,13 +609,15 @@ export async function synthesizeSpeechChunks({
                 'x-goog-api-key': apiKey,
               },
               body: JSON.stringify(body),
-              signal: AbortSignal.timeout(150000),
             },
-            { fetchImpl, baseDelayMs: retryDelayMs }
+            { fetchImpl, baseDelayMs: retryDelayMs, timeoutMs: 150000 }
           );
           break;
         } catch (err) {
-          if ((err.status === 404 || err.status === 429 || err.status >= 500) && i === 0) {
+          if (
+            (err.status === 404 || err.status === 429 || err.status >= 500 || isTimeoutError(err)) &&
+            i === 0
+          ) {
             if (activeModelIndex === candidates.length - 1 && !discovered) {
               discovered = true;
               const extra = (await discoverModels({ apiKey, fetchImpl, kind: 'tts' })).filter(
@@ -606,8 +629,9 @@ export async function synthesizeSpeechChunks({
               }
             }
             if (activeModelIndex < candidates.length - 1) {
+              const reason = err.status ? `returned ${err.status}` : `timed out (${err.message})`;
               console.warn(
-                `[gemini] TTS model "${candidate}" returned ${err.status}, falling back to "${candidates[activeModelIndex + 1]}".`
+                `[gemini] TTS model "${candidate}" ${reason}, falling back to "${candidates[activeModelIndex + 1]}".`
               );
               activeModelIndex += 1;
               continue;
