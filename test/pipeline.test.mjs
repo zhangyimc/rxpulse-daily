@@ -18,6 +18,7 @@ import {
 import {
   extractPcmFromInlineData,
   formatBroadcastDate,
+  generateBriefingScript,
   generateDeepDiveScript,
   sanitizeEpisodeTitle,
   splitScriptForTts,
@@ -443,6 +444,77 @@ test('getEasternDateString formats US Eastern calendar date across EST/EDT bound
   assert.equal(getEasternDateString(new Date('2026-12-13T09:17:00Z')), '2026-12-13');
   assert.equal(getEasternDateString(new Date('2026-07-15T03:30:00Z')), '2026-07-14');
   assert.equal(getEasternDateString(new Date('2026-07-15T04:30:00Z')), '2026-07-15');
+});
+
+test('generateBriefingScript creates a fresh AbortSignal per retry and falls back on timeout', async () => {
+  const seenUrls = [];
+  const seenSignals = [];
+  const mockFetch = async (url, init) => {
+    seenUrls.push(url);
+    seenSignals.push(init?.signal || null);
+    assert.ok(init?.signal, 'Expected per-attempt AbortSignal');
+    assert.equal(init.signal.aborted, false);
+    if (seenUrls.length <= 2) {
+      const timeoutErr = new Error('The operation was aborted due to timeout');
+      timeoutErr.name = 'TimeoutError';
+      throw timeoutErr;
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    title: 'Clinical AI Trials Momentum on December 17, 2026',
+                    summary: 'Brief summary of today’s clinical AI news.',
+                    highlights: [
+                      {
+                        title: 'AI Trial Optimization',
+                        source: 'STAT News',
+                        url: 'https://example.com/trial',
+                        category: 'Clinical AI',
+                        takeaway: 'Key takeaway.',
+                      },
+                    ],
+                    script: 'Good morning and welcome to RxPulse Daily.',
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const result = await generateBriefingScript({
+    apiKey: 'test-key',
+    articles: [
+      {
+        title: 'AI Trial Optimization',
+        source: 'STAT News',
+        category: 'Clinical AI',
+        url: 'https://example.com/trial',
+        publishedAt: '2026-12-17T08:00:00.000Z',
+        summary: 'Summary.',
+      },
+    ],
+    dateStr: '2026-12-17',
+    model: 'gemini-3.5-flash-lite',
+    fetchImpl: mockFetch,
+    retryDelayMs: 0,
+    timeoutMs: 90000,
+  });
+
+  assert.equal(seenUrls.length, 3);
+  assert.notEqual(seenSignals[0], seenSignals[1]);
+  assert.ok(seenUrls[0].includes('gemini-3.5-flash-lite'));
+  assert.ok(seenUrls[1].includes('gemini-3.5-flash-lite'));
+  assert.ok(seenUrls[2].includes('gemini-3.6-flash'));
+  assert.equal(result.title, 'Clinical AI Trials Momentum');
 });
 
 test('generateDeepDiveScript falls back to next text model on HTTP 503', async () => {
