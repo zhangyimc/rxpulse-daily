@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 09:50:41 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 22:11:01 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Drug Discovery Funding, Healthcare Infrastructure &amp; Regulatory Frameworks</title>
+      <description>Today&apos;s briefing covers major financial milestones in AI drug discovery with Isomorphic Labs and Eli Lilly, new regulatory frameworks proposed by the AMA for hospital test projects, and insights into healthcare AI infrastructure maturity across major health systems.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-17&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-17-deep</guid>
+      <pubDate>Thu, 17 Dec 2026 22:11:01 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-17-deep.mp3" length="2933660" type="audio/mpeg" />
+      <itunes:duration>08:09</itunes:duration>
+      <itunes:summary>Today&apos;s briefing covers major financial milestones in AI drug discovery with Isomorphic Labs and Eli Lilly, new regulatory frameworks proposed by the AMA for hospital test projects, and insights into healthcare AI infrastructure maturity across major health systems.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>RxPulse Daily: Clinical Realities and AI Limits</title>
       <description>Today on RxPulse Daily, we examine the practical boundaries of artificial intelligence in healthcare. From researchers laying bare biological limits at machine learning conferences to major policy pushes, clinical training firewalls, and new drug discovery releases, the industry is recalibrating expectations around AI.</description>
