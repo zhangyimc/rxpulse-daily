@@ -380,13 +380,13 @@ function updatePlayButton(playing) {
   if (els.playPauseIcon) {
     els.playPauseIcon.innerHTML = playing ? ICONS.pause : ICONS.play;
   }
-  els.playPauseLabel.textContent = playing ? 'Pause' : 'Play Episode';
+  els.playPauseLabel.textContent = playing ? 'Pause' : 'Play';
   els.playerCard?.classList.toggle('is-playing', playing);
   if (els.miniPlayIcon) {
     els.miniPlayIcon.innerHTML = playing ? ICONS.pause : ICONS.play;
   }
   if (els.miniPlayBtn) {
-    els.miniPlayBtn.setAttribute('aria-label', playing ? 'Pause episode' : 'Play episode');
+    els.miniPlayBtn.setAttribute('aria-label', playing ? 'Pause episode' : 'Play');
   }
   if ('mediaSession' in navigator) {
     navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
