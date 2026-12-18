@@ -6,6 +6,71 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 
 /**
+ * Level active-speech RMS across 16-bit LE mono PCM chunks so separate TTS segments
+ * match in perceived loudness without clipping, adding short linear boundary fades.
+ * @param {Buffer[]} chunks
+ * @param {{ sampleRate?: number, targetRms?: number, maxGain?: number, minGain?: number, fadeMs?: number }} [options]
+ * @returns {Buffer[]}
+ */
+export function levelPcmChunks(
+  chunks,
+  { sampleRate = 24000, targetRms = 4200, maxGain = 2.4, minGain = 0.4, fadeMs = 10 } = {}
+) {
+  if (!Array.isArray(chunks) || chunks.length === 0) return [];
+  const fadeSamplesTarget = Math.max(0, Math.round((sampleRate * fadeMs) / 1000));
+
+  return chunks.map((chunk) => {
+    if (!Buffer.isBuffer(chunk) || chunk.length < 2) {
+      return Buffer.isBuffer(chunk) ? Buffer.from(chunk) : Buffer.alloc(0);
+    }
+
+    const sampleCount = Math.floor(chunk.length / 2);
+    let activeSumSq = 0;
+    let activeCount = 0;
+    let allSumSq = 0;
+    let maxAbs = 0;
+
+    for (let i = 0; i < sampleCount; i += 1) {
+      const s = chunk.readInt16LE(i * 2);
+      const abs = Math.abs(s);
+      if (abs > maxAbs) maxAbs = abs;
+      const sq = s * s;
+      allSumSq += sq;
+      if (abs >= 250) {
+        activeSumSq += sq;
+        activeCount += 1;
+      }
+    }
+
+    const rms =
+      activeCount > 0
+        ? Math.sqrt(activeSumSq / activeCount)
+        : Math.sqrt(allSumSq / Math.max(1, sampleCount));
+    let gain = rms > 0 ? Math.min(maxGain, Math.max(minGain, targetRms / rms)) : 1;
+    if (maxAbs > 0) {
+      gain = Math.min(gain, 31000 / maxAbs);
+    }
+
+    const out = Buffer.alloc(chunk.length);
+    const fadeLen = Math.min(Math.floor(sampleCount / 2), fadeSamplesTarget);
+
+    for (let i = 0; i < sampleCount; i += 1) {
+      let env = 1;
+      if (fadeLen > 0) {
+        if (i < fadeLen) env = i / fadeLen;
+        else if (i >= sampleCount - fadeLen) env = (sampleCount - 1 - i) / fadeLen;
+      }
+      const scaled = Math.round(chunk.readInt16LE(i * 2) * gain * env);
+      out.writeInt16LE(Math.max(-32768, Math.min(32767, scaled)), i * 2);
+    }
+    if (chunk.length % 2 === 1) {
+      out[chunk.length - 1] = chunk[chunk.length - 1];
+    }
+    return out;
+  });
+}
+
+/**
  * Concatenate raw 16-bit LE mono PCM chunks with silence gaps between segments.
  * @param {Buffer[]} chunks
  * @param {number} [sampleRate=24000]
@@ -114,7 +179,7 @@ export async function encodeAudioFile({ pcmBuffer, sampleRate = 24000, outDir, b
       '-i',
       tempWavPath,
       '-af',
-      'loudnorm=I=-16:TP=-1.5:LRA=11',
+      'highpass=f=75,loudnorm=I=-16:TP=-1.5:LRA=9',
       '-codec:a',
       'libmp3lame',
       '-b:a',
