@@ -2,8 +2,11 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta id="themeColorMeta" name="theme-color" content="#070c16" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta id="themeColorMeta" name="theme-color" content="#070b12" />
     <meta
       name="description"
       content="RxPulse Daily — Daily AI in Pharmaceutical, Healthcare, and Medicine Morning Audio Briefing."
@@ -34,7 +37,7 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=20261212e" />
+    <link rel="stylesheet" href="/styles.css?v=20261217a" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WNN3Y6JHSF"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -46,6 +49,19 @@
     </script>
   </head>
   <body>
+    <div class="ambient-field" aria-hidden="true">
+      <span class="ambient-orb orb-teal"></span>
+      <span class="ambient-orb orb-sky"></span>
+      <span class="ambient-orb orb-amber"></span>
+    </div>
+    <div id="launchSplash" class="prism-splash" aria-hidden="true">
+      <div class="prism-splash-badge">
+        <svg class="prism-splash-ecg" viewBox="0 0 64 32" width="44" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 17h11l4.2-10.5L26 26l6.2-14.5L36.5 17H60" />
+        </svg>
+        <span class="prism-splash-label">RxPulse Daily</span>
+      </div>
+    </div>
     <div class="ios-status-bar-guard" aria-hidden="true"></div>
     <div class="app-shell">
       <header class="topbar">
@@ -67,7 +83,12 @@
             aria-label="Toggle color theme"
             title="Toggle dark/light theme"
           >
-            <span id="themeIcon" aria-hidden="true">☀</span>
+            <span id="themeIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </span>
           </button>
         </div>
       </header>
@@ -81,9 +102,10 @@
             </div>
 
             <h1 id="episodeTitle" class="episode-title">Loading today’s episode...</h1>
-            <p id="episodeSummary" class="episode-summary"></p>
+            <p id="episodeSummary" class="episode-summary selectable-body"></p>
 
             <div class="edition-switch" role="group" aria-label="Episode edition">
+              <span id="editionPill" class="seg-pill" aria-hidden="true"></span>
               <button
                 id="editionQuickBtn"
                 class="edition-btn active"
@@ -159,7 +181,11 @@
                 type="button"
                 aria-label="Play or pause episode"
               >
-                <span id="playPauseIcon" aria-hidden="true">▶</span>
+                <span id="playPauseIcon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+                    <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" />
+                  </svg>
+                </span>
                 <span id="playPauseLabel">Play Episode</span>
               </button>
 
@@ -189,6 +215,7 @@
 
           <section class="content-card">
             <div class="tab-bar" role="tablist">
+              <span id="tabPill" class="seg-pill tab-seg-pill" aria-hidden="true"></span>
               <button
                 id="tabStories"
                 class="tab-btn active"
@@ -209,8 +236,8 @@
               </button>
             </div>
 
-            <div id="storiesPanel" class="stories-list" role="tabpanel"></div>
-            <div id="transcriptPanel" class="transcript-body hidden" role="tabpanel"></div>
+            <div id="storiesPanel" class="stories-list selectable-body" role="tabpanel"></div>
+            <div id="transcriptPanel" class="transcript-body selectable-body hidden" role="tabpanel"></div>
           </section>
         </section>
 
@@ -271,7 +298,11 @@
             type="button"
             aria-label="Play episode"
           >
-            <span id="miniPlayIcon" aria-hidden="true">▶</span>
+            <span id="miniPlayIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+                <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" />
+              </svg>
+            </span>
           </button>
           <button
             id="miniFwdBtn"
@@ -287,6 +318,6 @@
 
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-    <script type="module" src="/app.js?v=20261216a"></script>
+    <script type="module" src="/app.js?v=20261217a"></script>
   </body>
 </html>
