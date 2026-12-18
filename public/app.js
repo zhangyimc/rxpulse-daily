@@ -39,6 +39,7 @@ const state = {
 
 const els = {
   themeColorMeta: document.getElementById('themeColorMeta'),
+  launchSplash: document.getElementById('launchSplash'),
   themeToggleBtn: document.getElementById('themeToggleBtn'),
   themeIcon: document.getElementById('themeIcon'),
   installBtn: document.getElementById('installBtn'),
@@ -47,6 +48,8 @@ const els = {
   audioModeBadge: document.getElementById('audioModeBadge'),
   episodeTitle: document.getElementById('episodeTitle'),
   episodeSummary: document.getElementById('episodeSummary'),
+  editionSwitch: document.querySelector('.edition-switch'),
+  editionPill: document.getElementById('editionPill'),
   editionQuickBtn: document.getElementById('editionQuickBtn'),
   editionDeepBtn: document.getElementById('editionDeepBtn'),
   quickDurationTag: document.getElementById('quickDurationTag'),
@@ -63,6 +66,8 @@ const els = {
   skipForwardBtn: document.getElementById('skipForwardBtn'),
   speedPills: document.getElementById('speedPills'),
   audioEl: document.getElementById('audioEl'),
+  tabBar: document.querySelector('.tab-bar'),
+  tabPill: document.getElementById('tabPill'),
   tabStories: document.getElementById('tabStories'),
   tabTranscript: document.getElementById('tabTranscript'),
   storyCount: document.getElementById('storyCount'),
@@ -81,6 +86,104 @@ const els = {
   miniFwdBtn: document.getElementById('miniFwdBtn'),
   toast: document.getElementById('toast'),
 };
+
+const ICONS = {
+  sun: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>',
+  externalArrow: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11L11 5M6 5h5v5"/></svg>',
+};
+
+const REDUCED_MOTION_QUERY = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let pillStretchTimer = null;
+
+function prefersReducedMotion() {
+  return Boolean(REDUCED_MOTION_QUERY?.matches);
+}
+
+function dismissLaunchSplash() {
+  const splash = els.launchSplash;
+  if (!splash || splash.dataset.dismissed === '1') return;
+  splash.dataset.dismissed = '1';
+  splash.classList.add('is-gone');
+  setTimeout(() => {
+    splash.remove();
+  }, 300);
+}
+
+function syncSegmentPill(container, pill, activeBtn, { stretch = false } = {}) {
+  if (!container || !pill || !activeBtn) return;
+  const width = activeBtn.offsetWidth;
+  if (!width) return;
+  container.classList.add('has-pill');
+  pill.style.setProperty('--pill-w', `${width}px`);
+  pill.style.setProperty('--pill-x', `${activeBtn.offsetLeft}px`);
+  if (stretch && !prefersReducedMotion()) {
+    pill.classList.add('is-stretching');
+    clearTimeout(pillStretchTimer);
+    pillStretchTimer = setTimeout(() => {
+      pill.classList.remove('is-stretching');
+    }, 180);
+  }
+}
+
+function syncAllSegmentPills({ stretchEdition = false, stretchTab = false } = {}) {
+  const activeEditionBtn =
+    state.activeEdition === 'deep' ? els.editionDeepBtn : els.editionQuickBtn;
+  syncSegmentPill(els.editionSwitch, els.editionPill, activeEditionBtn, {
+    stretch: stretchEdition,
+  });
+  const activeTabBtn = els.tabTranscript?.classList.contains('active')
+    ? els.tabTranscript
+    : els.tabStories;
+  syncSegmentPill(els.tabBar, els.tabPill, activeTabBtn, { stretch: stretchTab });
+}
+
+function burstEmeraldSparkles(anchorEl) {
+  if (!anchorEl || prefersReducedMotion()) return;
+  const rect = anchorEl.getBoundingClientRect?.();
+  if (!rect || (!rect.width && !rect.height)) return;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 7; i += 1) {
+    const dot = document.createElement('span');
+    dot.className = 'sparkle-particle';
+    const angle = (Math.PI * 2 * i) / 7 + (i % 2 ? 0.22 : -0.18);
+    const dist = 16 + (i % 3) * 10;
+    dot.style.left = `${cx}px`;
+    dot.style.top = `${cy}px`;
+    dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+    dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 380);
+  }
+  try {
+    navigator.vibrate?.(10);
+  } catch {
+    // Ignore unsupported vibration calls
+  }
+}
+
+function runEditorialSwap(targets, applyFn) {
+  const nodes = targets.filter(Boolean);
+  if (!state.currentEpisode || prefersReducedMotion() || nodes.length === 0) {
+    applyFn();
+    return;
+  }
+  for (const el of nodes) {
+    el.classList.remove('editorial-swap-in');
+    el.classList.add('editorial-swap-out');
+  }
+  setTimeout(() => {
+    applyFn();
+    for (const el of nodes) {
+      el.classList.remove('editorial-swap-out');
+      void el.offsetWidth;
+      el.classList.add('editorial-swap-in');
+    }
+  }, 55);
+}
 
 function trackEvent(eventName, params = {}) {
   try {
@@ -205,10 +308,12 @@ function saveEpisodeProgress(id, seconds, duration, edition = state.activeEditio
 function applyTheme(theme) {
   const chosen = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', chosen);
-  els.themeIcon.textContent = chosen === 'light' ? '☾' : '☀';
+  if (els.themeIcon) {
+    els.themeIcon.innerHTML = chosen === 'light' ? ICONS.moon : ICONS.sun;
+  }
   const metaTheme = els.themeColorMeta || document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', chosen === 'light' ? '#f6f7f4' : '#070c16');
+    metaTheme.setAttribute('content', chosen === 'light' ? '#e8f0f8' : '#070b12');
   }
   localStorage.setItem(STORAGE_KEYS.theme, chosen);
 }
@@ -245,10 +350,14 @@ function updateWaveformProgress(currentSec = 0, durationSec = 0) {
   const total = state.waveformBars.length;
   if (total > 0) {
     const activeIdx = Math.min(total - 1, Math.floor(ratio * total));
+    const isScrubbing = ratio > 0 && ratio < 1;
     for (let i = 0; i < total; i += 1) {
       const bar = state.waveformBars[i];
+      const dist = Math.abs(i - activeIdx);
       bar.classList.toggle('played', i <= activeIdx && ratio > 0);
-      bar.classList.toggle('current', i === activeIdx && ratio > 0 && ratio < 1);
+      bar.classList.toggle('current', i === activeIdx && isScrubbing);
+      bar.classList.toggle('near-1', dist === 1 && isScrubbing);
+      bar.classList.toggle('near-2', dist === 2 && isScrubbing);
     }
   }
   if (els.miniProgressFill) {
@@ -268,11 +377,13 @@ function syncMiniPlayerVisibility() {
 
 function updatePlayButton(playing) {
   state.isPlaying = playing;
-  els.playPauseIcon.textContent = playing ? '❚❚' : '▶';
+  if (els.playPauseIcon) {
+    els.playPauseIcon.innerHTML = playing ? ICONS.pause : ICONS.play;
+  }
   els.playPauseLabel.textContent = playing ? 'Pause' : 'Play Episode';
   els.playerCard?.classList.toggle('is-playing', playing);
   if (els.miniPlayIcon) {
-    els.miniPlayIcon.textContent = playing ? '❚❚' : '▶';
+    els.miniPlayIcon.innerHTML = playing ? ICONS.pause : ICONS.play;
   }
   if (els.miniPlayBtn) {
     els.miniPlayBtn.setAttribute('aria-label', playing ? 'Pause episode' : 'Play episode');
@@ -508,7 +619,7 @@ function renderHighlights(highlights = []) {
       const ext = document.createElement('span');
       ext.className = 'story-ext-icon';
       ext.setAttribute('aria-hidden', 'true');
-      ext.textContent = '↗';
+      ext.innerHTML = ICONS.externalArrow;
       link.appendChild(ext);
       link.addEventListener('click', () => {
         trackEvent('open_story', {
@@ -615,6 +726,7 @@ function selectEpisode(episodeId, { autoplay = false, edition = null } = {}) {
   const ep = state.episodes.find((item) => item.id === episodeId) || state.episodes[0];
   if (!ep) return;
 
+  const isInteractiveSwitch = Boolean(state.currentEpisode);
   stopSpeechFallback();
   els.audioEl.pause();
   updatePlayButton(false);
@@ -626,43 +738,56 @@ function selectEpisode(episodeId, { autoplay = false, edition = null } = {}) {
 
   const ed = getEditionFields(ep, activeEdition);
   updateEditionSwitchUI(ep, activeEdition);
+  syncAllSegmentPills({ stretchEdition: isInteractiveSwitch && edition !== null });
 
-  els.episodeDateBadge.textContent = formatEpisodeDate(ep.date);
-  els.audioModeBadge.textContent = 'Browser Voice Preview';
-  els.audioModeBadge.classList.toggle('hidden', Boolean(ed.audioUrl));
-  els.demoBanner.classList.toggle('hidden', !ep.isDemo);
-  els.episodeTitle.textContent = cleanEpisodeTitle(ep.title);
-  els.episodeSummary.textContent = ep.summary;
+  const applyEpisodeDom = () => {
+    els.episodeDateBadge.textContent = formatEpisodeDate(ep.date);
+    els.audioModeBadge.textContent = 'Browser Voice Preview';
+    els.audioModeBadge.classList.toggle('hidden', Boolean(ed.audioUrl));
+    els.demoBanner.classList.toggle('hidden', !ep.isDemo);
+    els.episodeTitle.textContent = cleanEpisodeTitle(ep.title);
+    els.episodeSummary.textContent = ep.summary;
 
-  const progressMap = loadProgressMap();
-  const savedSeconds = getSavedProgress(progressMap, ep.id, activeEdition)?.seconds || 0;
-  const estDuration = ed.durationSeconds || 0;
+    const progressMap = loadProgressMap();
+    const savedSeconds = getSavedProgress(progressMap, ep.id, activeEdition)?.seconds || 0;
+    const estDuration = ed.durationSeconds || 0;
 
-  els.seekSlider.max = String(Math.max(1, estDuration));
-  els.seekSlider.value = String(Math.min(savedSeconds, estDuration));
-  els.elapsedTime.textContent = formatTime(savedSeconds);
-  els.durationTime.textContent = formatTime(estDuration);
+    els.seekSlider.max = String(Math.max(1, estDuration));
+    els.seekSlider.value = String(Math.min(savedSeconds, estDuration));
+    els.elapsedTime.textContent = formatTime(savedSeconds);
+    els.durationTime.textContent = formatTime(estDuration);
 
-  renderWaveformBars(`${ep.id}:${activeEdition}`);
-  updateWaveformProgress(savedSeconds, estDuration);
-  if (els.miniTitle) {
-    els.miniTitle.textContent = cleanEpisodeTitle(ep.title);
-  }
-  syncMiniPlayerVisibility();
+    renderWaveformBars(`${ep.id}:${activeEdition}`);
+    updateWaveformProgress(savedSeconds, estDuration);
+    if (els.miniTitle) {
+      els.miniTitle.textContent = cleanEpisodeTitle(ep.title);
+    }
+    syncMiniPlayerVisibility();
 
-  if (ed.audioUrl) {
-    els.audioEl.src = ed.audioUrl;
-    els.audioEl.currentTime = savedSeconds;
-    els.audioEl.playbackRate = state.rate;
+    if (ed.audioUrl) {
+      els.audioEl.src = ed.audioUrl;
+      els.audioEl.currentTime = savedSeconds;
+      els.audioEl.playbackRate = state.rate;
+    } else {
+      els.audioEl.removeAttribute('src');
+      els.audioEl.load();
+    }
+
+    renderHighlights(ep.highlights);
+    renderTranscript(ed.script);
+    renderArchive();
+    setupMediaSession(ep);
+    syncAllSegmentPills();
+  };
+
+  if (isInteractiveSwitch) {
+    runEditorialSwap(
+      [els.episodeTitle, els.episodeSummary, els.storiesPanel, els.transcriptPanel],
+      applyEpisodeDom
+    );
   } else {
-    els.audioEl.removeAttribute('src');
-    els.audioEl.load();
+    applyEpisodeDom();
   }
-
-  renderHighlights(ep.highlights);
-  renderTranscript(ed.script);
-  renderArchive();
-  setupMediaSession(ep);
 
   if (autoplay) {
     togglePlayback(true);
@@ -774,6 +899,7 @@ function bindEvents() {
         els.audioEl.duration,
         state.activeEdition
       );
+      burstEmeraldSparkles(els.playPauseBtn);
     }
   });
   els.audioEl?.addEventListener('loadedmetadata', () => {
@@ -803,6 +929,7 @@ function bindEvents() {
     els.tabTranscript?.setAttribute('aria-selected', 'false');
     els.storiesPanel?.classList.remove('hidden');
     els.transcriptPanel?.classList.add('hidden');
+    syncAllSegmentPills({ stretchTab: true });
   });
 
   els.tabTranscript?.addEventListener('click', () => {
@@ -812,6 +939,11 @@ function bindEvents() {
     els.tabStories?.setAttribute('aria-selected', 'false');
     els.transcriptPanel?.classList.remove('hidden');
     els.storiesPanel?.classList.add('hidden');
+    syncAllSegmentPills({ stretchTab: true });
+  });
+
+  window.addEventListener('resize', () => {
+    syncAllSegmentPills();
   });
 
   for (const link of document.querySelectorAll('.rss-copy-link')) {
@@ -827,6 +959,7 @@ function bindEvents() {
       });
       try {
         await navigator.clipboard.writeText(rssUrl);
+        burstEmeraldSparkles(link);
         showToast(`Copied ${label} RSS URL to clipboard`);
       } catch {
         showToast(`RSS URL: ${rssUrl}`);
@@ -857,6 +990,11 @@ async function init() {
   applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
   applySpeed(state.rate);
   bindEvents();
+  const splashTimer = setTimeout(dismissLaunchSplash, 750);
+
+  document.fonts?.ready?.then(() => {
+    syncAllSegmentPills();
+  });
 
   try {
     const res = await fetch('/data/episodes.json', { cache: 'no-cache' });
@@ -868,15 +1006,21 @@ async function init() {
       els.episodeTitle.textContent = 'No episodes published yet';
       els.episodeSummary.textContent =
         'Run `npm run generate` locally or trigger the GitHub Actions workflow to generate your first episode.';
+      clearTimeout(splashTimer);
+      dismissLaunchSplash();
       return;
     }
 
     const params = new URLSearchParams(window.location.search);
     const requestedId = params.get('ep');
     selectEpisode(requestedId || state.episodes[0].id);
+    clearTimeout(splashTimer);
+    setTimeout(dismissLaunchSplash, 260);
   } catch (err) {
     els.episodeTitle.textContent = 'Unable to load episodes';
     els.episodeSummary.textContent = err.message;
+    clearTimeout(splashTimer);
+    dismissLaunchSplash();
   }
 }
 
