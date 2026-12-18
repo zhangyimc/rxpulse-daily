@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 22:11:01 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 09:53:44 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI in Drug Discovery Funding Surge and the Limits of Chatbot Diagnostics</title>
+      <description>Today we look at a massive funding surge for AI drug discovery and a UK-backed mission to compress pre-clinical timelines. We also examine new clinical warnings regarding patients using AI chatbots for diagnostic scans.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-18&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-18-deep</guid>
+      <pubDate>Fri, 18 Dec 2026 09:53:44 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-18-deep.mp3" length="2595980" type="audio/mpeg" />
+      <itunes:duration>07:13</itunes:duration>
+      <itunes:summary>Today we look at a massive funding surge for AI drug discovery and a UK-backed mission to compress pre-clinical timelines. We also examine new clinical warnings regarding patients using AI chatbots for diagnostic scans.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI Drug Discovery Funding, Healthcare Infrastructure &amp; Regulatory Frameworks</title>
       <description>Today&apos;s briefing covers major financial milestones in AI drug discovery with Isomorphic Labs and Eli Lilly, new regulatory frameworks proposed by the AMA for hospital test projects, and insights into healthcare AI infrastructure maturity across major health systems.</description>
