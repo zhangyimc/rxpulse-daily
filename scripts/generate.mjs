@@ -2,7 +2,7 @@ import { realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { concatPcmWithSilence, encodeAudioFile } from './lib/audio.mjs';
+import { concatPcmWithSilence, encodeAudioFile, levelPcmChunks } from './lib/audio.mjs';
 import {
   generateBriefingScript,
   generateDeepDiveScript,
@@ -296,6 +296,7 @@ async function synthesizeAndEncodeAudio({
 }) {
   let pcmBuffer;
   let sampleRate = 24000;
+  let resolvedTtsModel = ttsModel;
 
   if (mock) {
     pcmBuffer = createSyntheticTonePcm(sampleRate, 1.6);
@@ -306,8 +307,10 @@ async function synthesizeAndEncodeAudio({
       model: ttsModel,
       voice: ttsVoice,
     });
+    resolvedTtsModel = ttsResult.model || ttsModel;
     sampleRate = ttsResult.sampleRate;
-    pcmBuffer = concatPcmWithSilence(ttsResult.chunks, sampleRate, 0.35);
+    const leveledChunks = levelPcmChunks(ttsResult.chunks, { sampleRate });
+    pcmBuffer = concatPcmWithSilence(leveledChunks, sampleRate, 0.42);
   }
 
   const audioMeta = await encodeAudioFile({
@@ -319,7 +322,7 @@ async function synthesizeAndEncodeAudio({
   console.log(
     `[rxpulse] Audio encoded: ${audioMeta.filename} (${audioMeta.mimeType}, ${audioMeta.sizeBytes} bytes, ${audioMeta.durationSeconds}s)`
   );
-  return audioMeta;
+  return { ...audioMeta, ttsModel: resolvedTtsModel };
 }
 
 export async function runGenerate(argv = process.argv.slice(2)) {
@@ -661,7 +664,7 @@ export async function runGenerate(argv = process.argv.slice(2)) {
         deepAudioMeta = await synthesizeAndEncodeAudio({
           apiKey,
           script: deepBriefing.deepScript,
-          ttsModel,
+          ttsModel: audioMeta?.ttsModel || ttsModel,
           ttsVoice,
           episodesDir,
           baseName: deepBaseName,
