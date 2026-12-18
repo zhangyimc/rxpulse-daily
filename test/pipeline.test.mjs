@@ -13,6 +13,7 @@ import {
   computePcmDurationSeconds,
   concatPcmWithSilence,
   encodeAudioFile,
+  levelPcmChunks,
   pcmToWavBuffer,
 } from '../scripts/lib/audio.mjs';
 import {
@@ -318,13 +319,15 @@ test('splitScriptForTts and extractPcmFromInlineData handle chunking and WAV str
     assert.ok(chunk.length <= 250);
   }
 
-  // Verify default 3000-char ceiling keeps 5 x 2500-char paragraphs as 5 chunks
-  const largeScript = Array.from({ length: 5 }, () => 'A'.repeat(2500)).join('\n\n');
+  // Verify default 4500-char ceiling balances 6 x 1250-char paragraphs into 2 equal chunks
+  const largeScript = Array.from({ length: 6 }, () => 'A'.repeat(1250)).join('\n\n');
   const defaultChunks = splitScriptForTts(largeScript);
-  assert.equal(defaultChunks.length, 5);
+  assert.equal(defaultChunks.length, 2);
   for (const chunk of defaultChunks) {
-    assert.ok(chunk.length <= 3000);
+    assert.ok(chunk.length <= 4500);
   }
+  assert.equal(defaultChunks[0].split('\n\n').length, 3);
+  assert.equal(defaultChunks[1].split('\n\n').length, 3);
 
   const rawPcm = Buffer.from([1, 2, 3, 4, 5, 6]);
   const extractedRaw = extractPcmFromInlineData({
@@ -392,6 +395,91 @@ test('synthesizeSpeechChunks falls back to next TTS model on HTTP 404 and sends 
   assert.equal(bodies[0].contents[0].parts[0].text, 'Hello listeners, welcome to RxPulse Daily.');
   assert.equal(result.sampleRate, 24000);
   assert.equal(result.chunks.length, 1);
+  assert.equal(result.model, 'gemini-3.8-flash-lite-tts');
+  assert.equal(bodies[0].generationConfig.temperature, 0.45);
+  assert.deepEqual(result.chunks[0], samplePcm);
+});
+
+test('levelPcmChunks matches RMS across quiet and loud segments without clipping', () => {
+  const sampleRate = 24000;
+  const makeTone = (amp) => {
+    const samples = 2400;
+    const buf = Buffer.alloc(samples * 2);
+    for (let i = 0; i < samples; i += 1) {
+      buf.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 440 * i) / sampleRate) * amp), i * 2);
+    }
+    return buf;
+  };
+  const quiet = makeTone(2600);
+  const loud = makeTone(14000);
+  const [leveledQuiet, leveledLoud] = levelPcmChunks([quiet, loud], { sampleRate, fadeMs: 0 });
+  assert.equal(leveledQuiet.length, quiet.length);
+  assert.equal(leveledLoud.length, loud.length);
+
+  const measure = (buf) => {
+    let sumSq = 0;
+    let maxAbs = 0;
+    const count = buf.length / 2;
+    for (let i = 0; i < count; i += 1) {
+      const s = buf.readInt16LE(i * 2);
+      sumSq += s * s;
+      if (Math.abs(s) > maxAbs) maxAbs = Math.abs(s);
+    }
+    return { rms: Math.sqrt(sumSq / count), maxAbs };
+  };
+
+  const qStats = measure(leveledQuiet);
+  const lStats = measure(leveledLoud);
+  assert.ok(Math.abs(qStats.rms - lStats.rms) < 250);
+  assert.ok(qStats.maxAbs <= 31500);
+  assert.ok(lStats.maxAbs <= 31500);
+});
+
+test('synthesizeSpeechChunks retries without temperature on HTTP 400', async () => {
+  const samplePcm = Buffer.from([1, 2, 3, 4]);
+  const bodies = [];
+  const mockFetch = async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    if (bodies.length === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Unsupported temperature' } }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: 'audio/L16;rate=24000',
+                    data: samplePcm.toString('base64'),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  };
+
+  const result = await synthesizeSpeechChunks({
+    apiKey: 'test-key',
+    script: 'Voice consistency test.',
+    model: 'gemini-3.8-flash-tts',
+    voice: 'Sulafat',
+    fetchImpl: mockFetch,
+    delayMs: 0,
+  });
+
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[0].generationConfig.temperature, 0.45);
+  assert.equal('temperature' in bodies[1].generationConfig, false);
+  assert.equal(result.model, 'gemini-3.8-flash-tts');
   assert.deepEqual(result.chunks[0], samplePcm);
 });
 
