@@ -418,13 +418,13 @@ Produce a valid JSON object with a single field "deepScript": a complete, engagi
 }
 
 /**
- * Split a long broadcast script into paragraph/sentence chunks under maxChars
- * for reliable Gemini TTS generation within free-tier daily limits.
+ * Split a long broadcast script into balanced paragraph/sentence chunks under maxChars
+ * to minimize voice-reset seams within Gemini TTS free-tier limits.
  * @param {string} script
- * @param {number} [maxChars=3000]
+ * @param {number} [maxChars=4500]
  * @returns {string[]}
  */
-export function splitScriptForTts(script, maxChars = 3000) {
+export function splitScriptForTts(script, maxChars = 4500) {
   if (!script || typeof script !== 'string') return [];
   const cleaned = script.replace(/[\u200B-\u200D\uFEFF]/g, '');
   const paragraphs = cleaned
@@ -432,13 +432,19 @@ export function splitScriptForTts(script, maxChars = 3000) {
     .map((p) => p.replace(/[ \t]{2,}/g, ' ').trim())
     .filter(Boolean);
 
+  if (paragraphs.length === 0) return [];
+  const totalLen = paragraphs.reduce((acc, p, idx) => acc + p.length + (idx > 0 ? 2 : 0), 0);
+  const chunkCount = totalLen > maxChars ? Math.ceil(totalLen / maxChars) : 1;
+  const softTarget =
+    chunkCount > 1 ? Math.min(maxChars, Math.ceil(totalLen / chunkCount) + 250) : maxChars;
+
   const chunks = [];
   let current = '';
 
   const pushPiece = (piece) => {
     if (!current) {
       current = piece;
-    } else if (current.length + 2 + piece.length <= maxChars) {
+    } else if (current.length + 2 + piece.length <= softTarget) {
       current = `${current}\n\n${piece}`;
     } else {
       chunks.push(current);
@@ -539,13 +545,14 @@ export function extractPcmFromInlineData(inlineData) {
 /**
  * Synthesize speech chunks using Gemini native TTS (`generateContent` with AUDIO modality).
  * @param {object} params
- * @returns {Promise<{ chunks: Buffer[], sampleRate: number }>}
+ * @returns {Promise<{ chunks: Buffer[], sampleRate: number, model: string }>}
  */
 export async function synthesizeSpeechChunks({
   apiKey,
   script,
   model = 'gemini-3.8-flash-tts',
   voice = 'Sulafat',
+  temperature = undefined,
   fetchImpl = fetch,
   delayMs = 21000,
   retryDelayMs = 2000,
@@ -559,6 +566,17 @@ export async function synthesizeSpeechChunks({
     throw new Error('Script is empty; cannot synthesize speech.');
   }
 
+  const envTemp = Number.parseFloat(process.env.GEMINI_TTS_TEMPERATURE ?? '');
+  const resolvedTemp =
+    temperature === null
+      ? null
+      : Number.isFinite(temperature)
+        ? temperature
+        : Number.isFinite(envTemp) && envTemp >= 0 && envTemp <= 2
+          ? envTemp
+          : 0.45;
+  let useTemperature = Number.isFinite(resolvedTemp) && resolvedTemp >= 0 && resolvedTemp <= 2;
+
   const pcmChunks = [];
   let sampleRate = 24000;
   const candidates = buildModelCandidates(model, TTS_MODEL_FALLBACKS);
@@ -570,25 +588,6 @@ export async function synthesizeSpeechChunks({
       await sleep(delayMs);
     }
 
-    const body = {
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: textChunks[i] }],
-        },
-      ],
-      generationConfig: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: {
-              voiceName: voice,
-            },
-          },
-        },
-      },
-    };
-
     let audioPart = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       if (attempt > 0 && delayMs > 0) {
@@ -599,6 +598,26 @@ export async function synthesizeSpeechChunks({
       while (activeModelIndex < candidates.length) {
         const candidate = candidates[activeModelIndex];
         const url = `${GEMINI_BASE_URL}/models/${encodeURIComponent(candidate)}:generateContent`;
+        const generationConfig = {
+          responseModalities: ['AUDIO'],
+          ...(useTemperature ? { temperature: resolvedTemp } : {}),
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: voice,
+              },
+            },
+          },
+        };
+        const body = {
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: textChunks[i] }],
+            },
+          ],
+          generationConfig,
+        };
         try {
           res = await fetchWithRetry(
             url,
@@ -614,6 +633,13 @@ export async function synthesizeSpeechChunks({
           );
           break;
         } catch (err) {
+          if (err.status === 400 && useTemperature) {
+            console.warn(
+              `[gemini] TTS model "${candidate}" rejected temperature=${resolvedTemp} (HTTP 400); retrying without temperature.`
+            );
+            useTemperature = false;
+            continue;
+          }
           if (
             (err.status === 404 || err.status === 429 || err.status >= 500 || isTimeoutError(err)) &&
             i === 0
@@ -665,5 +691,5 @@ export async function synthesizeSpeechChunks({
     pcmChunks.push(extracted.pcm);
   }
 
-  return { chunks: pcmChunks, sampleRate };
+  return { chunks: pcmChunks, sampleRate, model: candidates[activeModelIndex] };
 }
