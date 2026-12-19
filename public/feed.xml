@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 09:53:44 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 09:50:10 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>Anthropic&apos;s Biotech Bet and New AI Diagnostics</title>
+      <description>Today&apos;s briefing explores major investments in AI drug discovery including Anthropic&apos;s $100 million biotech play, new automation and platform partnerships from Evotec and Odyssey, and cutting-edge clinical AI deployments in skin screening and orthopedics.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-19</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-19</guid>
+      <pubDate>Sat, 19 Dec 2026 09:50:10 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-19.mp3" length="858188" type="audio/mpeg" />
+      <itunes:duration>02:23</itunes:duration>
+      <itunes:summary>Today&apos;s briefing explores major investments in AI drug discovery including Anthropic&apos;s $100 million biotech play, new automation and platform partnerships from Evotec and Odyssey, and cutting-edge clinical AI deployments in skin screening and orthopedics.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI in Drug Discovery Funding Surge and the Limits of Chatbot Diagnostics</title>
       <description>Today we look at a massive funding surge for AI drug discovery and a UK-backed mission to compress pre-clinical timelines. We also examine new clinical warnings regarding patients using AI chatbots for diagnostic scans.</description>
