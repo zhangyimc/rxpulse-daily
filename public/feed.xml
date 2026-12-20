@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 09:50:10 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 09:54:50 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Drug Discovery Funding Surges as FDA Overhauls Clinical Frameworks</title>
+      <description>Welcome to today&apos;s briefing, where major venture backing accelerates AI-driven drug discovery, landmark regulatory changes target clinical trial frameworks, and innovative healthcare AI tools expand diagnostics from smartphones to veterinary medicine. We examine how computational breakthroughs are reshaping biotech from bench to bedside.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-20</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-20</guid>
+      <pubDate>Sun, 20 Dec 2026 09:54:50 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-20.mp3" length="956252" type="audio/mpeg" />
+      <itunes:duration>02:39</itunes:duration>
+      <itunes:summary>Welcome to today&apos;s briefing, where major venture backing accelerates AI-driven drug discovery, landmark regulatory changes target clinical trial frameworks, and innovative healthcare AI tools expand diagnostics from smartphones to veterinary medicine. We examine how computational breakthroughs are reshaping biotech from bench to bedside.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>Anthropic&apos;s Biotech Bet and New AI Diagnostics</title>
       <description>Today&apos;s briefing explores major investments in AI drug discovery including Anthropic&apos;s $100 million biotech play, new automation and platform partnerships from Evotec and Odyssey, and cutting-edge clinical AI deployments in skin screening and orthopedics.</description>
