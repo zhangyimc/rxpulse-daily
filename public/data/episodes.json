@@ -1,7 +1,62 @@
 {
-  "updatedAt": "2026-12-20T09:54:50.884Z",
+  "updatedAt": "2026-12-21T10:01:36.559Z",
   "siteUrl": "https://rxpulse-daily-123.web.app",
   "episodes": [
+    {
+      "id": "2026-12-21",
+      "date": "2026-12-21",
+      "publishedAt": "2026-12-21T10:01:36.559Z",
+      "title": "Clinical AI Costs, Chatbot Scan Risks, and Science Reasoning Gaps",
+      "summary": "Today we examine the economic and clinical hurdles facing artificial intelligence in healthcare, from the challenge of pricing hospital algorithms to the risks of patients using chatbots for medical imaging analysis.",
+      "audioUrl": "/episodes/2026-12-21.mp3",
+      "audioMimeType": "audio/mpeg",
+      "audioSizeBytes": 1088876,
+      "durationSeconds": 181,
+      "deepAudioUrl": "/episodes/2026-12-21-deep.mp3",
+      "deepAudioMimeType": "audio/mpeg",
+      "deepAudioSizeBytes": 1939052,
+      "deepDurationSeconds": 323,
+      "highlights": [
+        {
+          "title": "Will clinical AI inflate costs or make care affordable?",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/2026/12/21/ai-health-care-costs-analysis-hannah-neprash-q-and-a/?utm_campaign=rss",
+          "category": "Health Systems",
+          "takeaway": "Health economists like Hannah Neprash are examining how insurers will evaluate and price clinical AI tools, balancing potential efficiency gains against the risk of inflating overall care costs."
+        },
+        {
+          "title": "Science skeptics exploit findings of AI audit",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/2026/12/21/great-ai-audit-science-skeptics-exploit-findings-fuel-skepticism/?utm_campaign=rss",
+          "category": "Health Policy",
+          "takeaway": "Findings from recent audits of research papers are being weaponized by skeptics to fuel public doubt surrounding vaccines and mRNA technology."
+        },
+        {
+          "title": "Claude conjectures weird biology",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/2026/12/18/biotech-news-claude-conjectures-some-very-weird-biology/?utm_campaign=rss",
+          "category": "Drug Discovery",
+          "takeaway": "Anthropic's release of potential discoveries made by its AI model highlights unconventional biological conjectures, pointing to both the creative and erratic nature of current LLMs in science."
+        },
+        {
+          "title": "Radiologists urge caution on AI chatbot scan reading",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/2026/12/18/imaging-results-ai-chatbots-xrays-mris-radiologists-urge-caution/?utm_campaign=rss",
+          "category": "Diagnostics",
+          "takeaway": "Medical experts are warning patients about the serious dangers of uploading private MRIs and X-rays to consumer AI chatbots for medical interpretation."
+        },
+        {
+          "title": "Experiments show AI agents lack scientific reasoning",
+          "source": "STAT News",
+          "url": "https://www.statnews.com/2026/12/18/neurips-conference-news-researchers-find-gaps-ai-scientific-reasoning/?utm_campaign=rss",
+          "category": "Clinical AI",
+          "takeaway": "New research presented at a major machine learning conference reveals that current AI agents still struggle fundamentally with genuine scientific reasoning."
+        }
+      ],
+      "script": "Good morning and welcome to RxPulse Daily for Monday, December 21, 2026. I am so glad you are joining us for your morning briefing on artificial intelligence across biotech, healthcare, and clinical medicine. Let us dive right into the stories shaping our industry today.\n\nWe start today with a fundamental question facing health care systems: how much should clinical AI actually cost? As hospitals adopt more software to streamline operations and assist with diagnoses, health insurers are grappling with how to value these tools. Health economist Hannah Neprash is looking closely at this exact problem, exploring whether artificial intelligence will ultimately drive down administrative and medical expenses or simply inflate healthcare spending even further. It is a critical debate as payers and providers try to figure out sustainable reimbursement models for emerging technology.\n\nMeanwhile, the intersection of artificial intelligence and scientific research is facing a public relations hurdle. Skeptics have recently seized on findings from the so-called Great AI Audit of research papers to undermine public confidence. Rather than viewing the audit as a routine self-correction mechanism within science, critics are using these insights to sow public doubt about critical breakthroughs, including vaccines and mRNA technology.\n\nOn the discovery front, language models continue to stretch the boundaries of biology, sometimes in bizarre ways. Anthropic recently released a batch of potential discoveries generated by its Claude model, and the results are, to put it mildly, quite weird. While these novel conjectures showcase the creative capabilities of large language models in generating unconventional hypotheses, they also highlight the ongoing challenge of separating genuine biological insights from algorithmic hallucination.\n\nThat challenge of capability brings us to the clinical bedside. A growing number of patients are turning to consumer AI chatbots to help interpret their own medical scans, uploading MRIs and X-rays to get quick answers. But radiologists are pushing back hard, warning that doing so carries significant clinical dangers. Chatbots lack the clinical context, specialized training, and regulatory validation required to safely read diagnostic imaging, and relying on them for personal health assessments can lead to dangerous misunderstandings.\n\nBacking up those clinical concerns, researchers at a recent international machine learning conference demonstrated that current AI agents still lack the fundamental ability to reason about science. Despite impressive linguistic fluency, experiments show these models struggle deeply when it comes to true scientific comprehension and hypothesis testing. It is a sobering reminder that while AI can accelerate data processing, human expertise remains irreplaceable at the bench and in the clinic.\n\nThat is all for today on RxPulse Daily. Thank you for listening, and we look forward to having you back here tomorrow for another look at the intersection of AI and healthcare.",
+      "deepScript": "Good morning. It is Monday, December 21, 2026. I am glad you are here for the RxPulse Daily Deep Dive. Today, we are pulling back the curtain on the complex intersection of artificial intelligence and the future of healthcare. We have a packed agenda. We are looking at the economic tug-of-war over clinical AI pricing, the growing risks of patients turning to chatbots for medical imaging, and why the latest research suggests our current AI agents might be missing the mark when it comes to true scientific reasoning. Let us get started.\n\nFirst, let us talk about the money. As hospitals rush to adopt artificial intelligence, a massive question remains: who pays for it, and how much? Health economist Hannah Neprash is currently at the center of this debate. The challenge for insurers is determining whether these tools actually lower the cost of care or if they just add another expensive layer of administrative and technological overhead. If an AI tool makes a diagnosis faster, does that mean the patient gets a cheaper bill, or does the hospital just charge more for the advanced service? It is a classic economic puzzle, and the way we answer it will decide if AI becomes a tool for equity or just another driver of medical inflation. For pharma and hospital administrators, the stakes are high because the reimbursement models they build today will define the viability of their digital investments for the next decade.\n\nWhile we are on the subject of trust, we have to address a troubling trend in public discourse. We have seen a surge in what is being called the Great AI Audit—a movement where researchers are using AI to scrutinize scientific literature for errors or fraud. While that sounds like a win for scientific integrity, it has become a double-edged sword. Skeptics are now weaponizing these audit findings, taking legitimate concerns about research quality and twisting them to fuel public doubt about vaccines and mRNA technology. It is a stark reminder that in the age of information, the tools we use to verify science can just as easily be used to undermine it if the context is lost or intentionally manipulated.\n\nNow, let us turn to the diagnostic side of things. If you have ever had an MRI or an X-ray, you know how stressful it can be to wait for the results. It is tempting to want answers immediately, which is why some patients are turning to consumer-facing AI chatbots to interpret their scans. Radiologists are sounding the alarm, and for good reason. These chatbots are not trained to handle the nuance of medical imaging. They lack the clinical context of your specific history, and they do not have the regulatory oversight of a medical diagnostic device. Uploading your private medical data to a general-purpose chatbot is not just a privacy risk; it is a clinical danger. The consensus from the experts is clear: keep your scans between you and your doctor. The convenience of an instant answer is not worth the risk of a hallucinated diagnosis.\n\nWe also need to talk about the limits of what these models can actually do. There has been a lot of hype about AI agents acting as autonomous scientists, but new research presented at the latest machine learning conference tells a more sobering story. When put to the test, these agents are struggling with genuine scientific reasoning. They are great at pattern matching, but when they are asked to reason through complex biological problems, they often hit a wall. This is a critical distinction for the biotech industry. If we are going to rely on AI to accelerate drug discovery, we need systems that can actually think through the logic of a biological pathway, not just predict the next word in a sequence.\n\nSpeaking of biological discovery, Anthropic recently shared some results from its model, Claude, regarding potential new biological conjectures. The results were, to put it mildly, weird. They highlighted the creative potential of LLMs, but also their erratic nature. While some of these conjectures might spark new avenues for research, they also serve as a warning. AI can be a powerful brainstorming partner, but it is not a replacement for the rigorous, iterative process of experimental science. It is a tool for exploration, not a source of truth.\n\nFor our rapid-fire radar, we are tracking the evolution of volumetric imaging. As noted in recent research, the field is moving beyond simple 3D snapshots to capturing dynamic, quantitative views of biological structures. This is a massive leap forward for understanding how diseases progress in real time, and it is exactly the kind of high-resolution data that will eventually feed into the next generation of more capable AI models.\n\nIt is clear that we are in a transition period. We are moving past the initial excitement of AI in medicine and into a phase of critical evaluation. Whether it is the economic reality of hospital budgets, the danger of consumer-grade diagnostics, or the fundamental limitations of current reasoning models, the message is the same: we need to be as skeptical as we are optimistic. Innovation is only as good as the guardrails we build around it.\n\nThank you for joining me for this Deep Dive. We have covered a lot of ground today, from the economics of care to the limits of machine intelligence. I hope this gives you a clearer picture of the landscape as we head into the final stretch of the year. I will be back tomorrow with more updates on the pulse of innovation in healthcare. Have a great day.",
+      "isDemo": false
+    },
     {
       "id": "2026-12-20",
       "date": "2026-12-20",
