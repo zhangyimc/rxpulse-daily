@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 10:01:36 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 09:54:32 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI in Drug Discovery and Hospital Operations Surge</title>
+      <description>Today&apos;s briefing covers major funding milestones for operating room efficiency, new partnerships expanding AI drug discovery beyond oncology, regulatory clearances in medical imaging, and clinical trials tracking patient understanding of AI-generated discharge summaries.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-22</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-22</guid>
+      <pubDate>Tue, 22 Dec 2026 09:54:32 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-22.mp3" length="731036" type="audio/mpeg" />
+      <itunes:duration>02:02</itunes:duration>
+      <itunes:summary>Today&apos;s briefing covers major funding milestones for operating room efficiency, new partnerships expanding AI drug discovery beyond oncology, regulatory clearances in medical imaging, and clinical trials tracking patient understanding of AI-generated discharge summaries.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>Clinical AI Costs, Chatbot Scan Risks, and Science Reasoning Gaps</title>
       <description>Today we examine the economic and clinical hurdles facing artificial intelligence in healthcare, from the challenge of pricing hospital algorithms to the risks of patients using chatbots for medical imaging analysis.</description>
