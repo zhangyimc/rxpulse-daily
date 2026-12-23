@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 09:54:32 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:49:54 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Drug Discovery Surges, Health Record Portability &amp; FDA Stem Cell Clears</title>
+      <description>Lab equipment stocks soar as markets heavily bet on artificial intelligence in drug discovery. Meanwhile, Westlake University secures a major FDA clearance for an AI-developed Parkinson&apos;s stem cell candidate, and policy experts weigh in on health record portability.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-23</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-23</guid>
+      <pubDate>Wed, 23 Dec 2026 09:49:54 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-23.mp3" length="879500" type="audio/mpeg" />
+      <itunes:duration>02:26</itunes:duration>
+      <itunes:summary>Lab equipment stocks soar as markets heavily bet on artificial intelligence in drug discovery. Meanwhile, Westlake University secures a major FDA clearance for an AI-developed Parkinson&apos;s stem cell candidate, and policy experts weigh in on health record portability.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI in Drug Discovery and Hospital Operations Surge</title>
       <description>Today&apos;s briefing covers major funding milestones for operating room efficiency, new partnerships expanding AI drug discovery beyond oncology, regulatory clearances in medical imaging, and clinical trials tracking patient understanding of AI-generated discharge summaries.</description>
