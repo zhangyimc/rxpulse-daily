@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 09:50:07 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 09:49:39 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Drug Discovery Investments, Hospital Security, and Clinical AI Rules</title>
+      <description>Today on RxPulse Daily, we examine the surge of investments in artificial intelligence drug discovery, emerging regulatory frameworks in Europe and Qatar, and critical cyber security challenges facing major hospital networks.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-25&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-25-deep</guid>
+      <pubDate>Fri, 25 Dec 2026 09:49:39 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-25-deep.mp3" length="2422748" type="audio/mpeg" />
+      <itunes:duration>06:44</itunes:duration>
+      <itunes:summary>Today on RxPulse Daily, we examine the surge of investments in artificial intelligence drug discovery, emerging regulatory frameworks in Europe and Qatar, and critical cyber security challenges facing major hospital networks.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI Drug Partnerships, Regulatory FDA Clearances, and Healthcare Security Risks</title>
       <description>Today&apos;s briefing covers major advancements in AI-driven drug discovery partnerships and regulatory radiology clearances, balanced against growing global concerns regarding data security breaches and biosecurity risks linked to emerging artificial intelligence technologies in healthcare.</description>

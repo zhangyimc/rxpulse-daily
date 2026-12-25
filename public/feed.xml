@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 09:50:07 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 09:49:39 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Drug Discovery Investments, Hospital Security, and Clinical AI Rules</title>
+      <description>Today on RxPulse Daily, we examine the surge of investments in artificial intelligence drug discovery, emerging regulatory frameworks in Europe and Qatar, and critical cyber security challenges facing major hospital networks.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-25</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-25</guid>
+      <pubDate>Fri, 25 Dec 2026 09:49:39 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-25.mp3" length="896204" type="audio/mpeg" />
+      <itunes:duration>02:29</itunes:duration>
+      <itunes:summary>Today on RxPulse Daily, we examine the surge of investments in artificial intelligence drug discovery, emerging regulatory frameworks in Europe and Qatar, and critical cyber security challenges facing major hospital networks.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI Drug Partnerships, Regulatory FDA Clearances, and Healthcare Security Risks</title>
       <description>Today&apos;s briefing covers major advancements in AI-driven drug discovery partnerships and regulatory radiology clearances, balanced against growing global concerns regarding data security breaches and biosecurity risks linked to emerging artificial intelligence technologies in healthcare.</description>
@@ -165,17 +176,6 @@
       <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-11-v2.mp3" length="1000172" type="audio/mpeg" />
       <itunes:duration>02:47</itunes:duration>
       <itunes:summary>Welcome to RxPulse Daily for Friday, December 11, 2026. Today, we cover the FDA&apos;s expanding internal AI surveillance strategy, fresh clinical trial recruitment tools, and new perspectives from top biotech leaders on the realistic limits and potential of medical AI.</itunes:summary>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>RxPulse Daily: AI Prior Authorization and Drug Discovery Milestones</title>
-      <description>Today&apos;s briefing highlights major developments in healthcare administration AI pilots, high-stakes funding rounds in drug discovery, and breakthrough automation in fertility treatments. We also examine new regulatory frameworks for clinical AI deployment.</description>
-      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-10</link>
-      <guid isPermaLink="false">rxpulse-daily-2026-12-10</guid>
-      <pubDate>Thu, 10 Dec 2026 13:50:52 GMT</pubDate>
-      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-10-v3.mp3" length="1418732" type="audio/mpeg" />
-      <itunes:duration>02:57</itunes:duration>
-      <itunes:summary>Today&apos;s briefing highlights major developments in healthcare administration AI pilots, high-stakes funding rounds in drug discovery, and breakthrough automation in fertility treatments. We also examine new regulatory frameworks for clinical AI deployment.</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
