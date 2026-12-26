@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 09:49:39 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 09:50:41 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI in Health Policy, Diagnostics, and Hospital Cyber-Resilience</title>
+      <description>Today&apos;s briefing covers major regulatory pushes against automated health insurance denials, groundbreaking AI diagnostic accuracy in spine treatments, proactive smart systems curbing duplicate prescriptions in the UAE, and mounting cyber threats hitting hospital infrastructure.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-26&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-26-deep</guid>
+      <pubDate>Sat, 26 Dec 2026 09:50:41 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-26-deep.mp3" length="2163980" type="audio/mpeg" />
+      <itunes:duration>06:01</itunes:duration>
+      <itunes:summary>Today&apos;s briefing covers major regulatory pushes against automated health insurance denials, groundbreaking AI diagnostic accuracy in spine treatments, proactive smart systems curbing duplicate prescriptions in the UAE, and mounting cyber threats hitting hospital infrastructure.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI Drug Discovery Investments, Hospital Security, and Clinical AI Rules</title>
       <description>Today on RxPulse Daily, we examine the surge of investments in artificial intelligence drug discovery, emerging regulatory frameworks in Europe and Qatar, and critical cyber security challenges facing major hospital networks.</description>
@@ -165,17 +176,6 @@
       <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-12-deep.mp3" length="2478332" type="audio/mpeg" />
       <itunes:duration>06:53</itunes:duration>
       <itunes:summary>Today we explore how artificial intelligence is transforming everything from frontline healthcare access and hospital infection detection to major drug discovery partnerships and FDA regulatory shifts. As digital tools reshape both clinical care and biotech pipelines, stakeholders grapple with new governance demands and workforce changes.</itunes:summary>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>RxPulse Daily: FDA AI Post-Market Focus and Pharma&apos;s Next Wave</title>
-      <description>Welcome to RxPulse Daily for Friday, December 11, 2026. Today, we cover the FDA&apos;s expanding internal AI surveillance strategy, fresh clinical trial recruitment tools, and new perspectives from top biotech leaders on the realistic limits and potential of medical AI.</description>
-      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-11&amp;edition=deep</link>
-      <guid isPermaLink="false">rxpulse-daily-2026-12-11-deep</guid>
-      <pubDate>Fri, 11 Dec 2026 19:45:05 GMT</pubDate>
-      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-11-deep-v2.mp3" length="2538668" type="audio/mpeg" />
-      <itunes:duration>07:03</itunes:duration>
-      <itunes:summary>Welcome to RxPulse Daily for Friday, December 11, 2026. Today, we cover the FDA&apos;s expanding internal AI surveillance strategy, fresh clinical trial recruitment tools, and new perspectives from top biotech leaders on the realistic limits and potential of medical AI.</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
