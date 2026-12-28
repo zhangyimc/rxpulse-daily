@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 09:50:03 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 09:52:45 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Agents in Clinics, JPM Hype, and New Diagnostics</title>
+      <description>Today on RxPulse Daily, we explore the growing push for AI agents in clinical settings alongside new findings on patient outcomes. We also examine major shifts in telehealth trends, AI-enabled diagnostics in India, and the rising momentum in AI-driven drug discovery ahead of upcoming industry conferences.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-28</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-28</guid>
+      <pubDate>Mon, 28 Dec 2026 09:52:45 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-28.mp3" length="863084" type="audio/mpeg" />
+      <itunes:duration>02:24</itunes:duration>
+      <itunes:summary>Today on RxPulse Daily, we explore the growing push for AI agents in clinical settings alongside new findings on patient outcomes. We also examine major shifts in telehealth trends, AI-enabled diagnostics in India, and the rising momentum in AI-driven drug discovery ahead of upcoming industry conferences.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI Clinical Integration, Hospital Cyberattacks, and Global Trial Shifts</title>
       <description>Today we examine major developments in healthcare artificial intelligence, including a high-profile cyberattack affecting a major Florida health system, rapid clinical trial transformation in China, and evolving debates surrounding diagnostic AI capabilities.</description>
@@ -165,17 +176,6 @@
       <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-14.mp3" length="1095068" type="audio/mpeg" />
       <itunes:duration>03:02</itunes:duration>
       <itunes:summary>Welcome to RxPulse Daily for Monday, December 14, 2026. Today we cover how safety-net hospitals are evaluating AI implementation, new funding for administrative health tech, and the latest advancements in clinical trial protocol platforms.</itunes:summary>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>RxPulse Daily: AI in Healthcare and Pharma</title>
-      <description>Today&apos;s briefing covers major advancements and structural shifts in healthcare artificial intelligence, including FDA regulatory updates, drug discovery partnerships, clinical surveillance tools, and emerging labor tensions around AI adoption in hospitals. As health systems grapple with automation, industry leaders continue to evaluate governance, workforce impacts, and data integration.</description>
-      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-13</link>
-      <guid isPermaLink="false">rxpulse-daily-2026-12-13</guid>
-      <pubDate>Sun, 13 Dec 2026 01:14:43 GMT</pubDate>
-      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-13.mp3" length="874316" type="audio/mpeg" />
-      <itunes:duration>02:26</itunes:duration>
-      <itunes:summary>Today&apos;s briefing covers major advancements and structural shifts in healthcare artificial intelligence, including FDA regulatory updates, drug discovery partnerships, clinical surveillance tools, and emerging labor tensions around AI adoption in hospitals. As health systems grapple with automation, industry leaders continue to evaluate governance, workforce impacts, and data integration.</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
