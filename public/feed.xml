@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 09:52:45 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 09:50:05 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Daily morning audio briefing on artificial intelligence breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI&apos;s Expanding Footprint in Clinical Care and Drug Discovery</title>
+      <description>Today we explore how artificial intelligence is transforming healthcare, from groundbreaking clinical research reviews to hospital security playbooks and AI-enabled diagnostic tools. We also look at emerging investments and the evolving role of AI in streamlining medical operations.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-29</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-29</guid>
+      <pubDate>Tue, 29 Dec 2026 09:50:05 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-29.mp3" length="746300" type="audio/mpeg" />
+      <itunes:duration>02:04</itunes:duration>
+      <itunes:summary>Today we explore how artificial intelligence is transforming healthcare, from groundbreaking clinical research reviews to hospital security playbooks and AI-enabled diagnostic tools. We also look at emerging investments and the evolving role of AI in streamlining medical operations.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI Agents in Clinics, JPM Hype, and New Diagnostics</title>
       <description>Today on RxPulse Daily, we explore the growing push for AI agents in clinical settings alongside new findings on patient outcomes. We also examine major shifts in telehealth trends, AI-enabled diagnostics in India, and the rising momentum in AI-driven drug discovery ahead of upcoming industry conferences.</description>
@@ -165,17 +176,6 @@
       <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-15.mp3" length="745724" type="audio/mpeg" />
       <itunes:duration>02:04</itunes:duration>
       <itunes:summary>Today&apos;s briefing explores a major surge in healthcare cyber breaches tied to AI threats, innovative funding and expansions in AI drug discovery, and new hospital operational tools ranging from smart beds to regional demand forecasting.</itunes:summary>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>RxPulse Daily: Safety-Net AI, Administrative Platforms, and Trial Tech</title>
-      <description>Welcome to RxPulse Daily for Monday, December 14, 2026. Today we cover how safety-net hospitals are evaluating AI implementation, new funding for administrative health tech, and the latest advancements in clinical trial protocol platforms.</description>
-      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-14</link>
-      <guid isPermaLink="false">rxpulse-daily-2026-12-14</guid>
-      <pubDate>Mon, 14 Dec 2026 09:48:19 GMT</pubDate>
-      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-14.mp3" length="1095068" type="audio/mpeg" />
-      <itunes:duration>03:02</itunes:duration>
-      <itunes:summary>Welcome to RxPulse Daily for Monday, December 14, 2026. Today we cover how safety-net hospitals are evaluating AI implementation, new funding for administrative health tech, and the latest advancements in clinical trial protocol platforms.</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
