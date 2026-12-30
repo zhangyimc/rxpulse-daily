@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 29 Dec 2026 09:50:05 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 09:52:18 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Safety Concerns, Drug Discovery Tools, and FDA Outlook</title>
+      <description>As we close out 2026, healthcare leaders grapple with AI readiness and safety regulations. Major developments span from Vinod Khosla&apos;s call for FDA oversight to new life sciences toolkits from Moonshot AI and Yuhan.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-30&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2026-12-30-deep</guid>
+      <pubDate>Wed, 30 Dec 2026 09:52:18 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-30-deep.mp3" length="4073852" type="audio/mpeg" />
+      <itunes:duration>11:19</itunes:duration>
+      <itunes:summary>As we close out 2026, healthcare leaders grapple with AI readiness and safety regulations. Major developments span from Vinod Khosla&apos;s call for FDA oversight to new life sciences toolkits from Moonshot AI and Yuhan.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI&apos;s Expanding Footprint in Clinical Care and Drug Discovery</title>
       <description>Today we explore how artificial intelligence is transforming healthcare, from groundbreaking clinical research reviews to hospital security playbooks and AI-enabled diagnostic tools. We also look at emerging investments and the evolving role of AI in streamlining medical operations.</description>
@@ -165,17 +176,6 @@
       <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-16-deep.mp3" length="2601308" type="audio/mpeg" />
       <itunes:duration>07:13</itunes:duration>
       <itunes:summary>Today on RxPulse Daily, we examine the practical boundaries of artificial intelligence in healthcare. From researchers laying bare biological limits at machine learning conferences to major policy pushes, clinical training firewalls, and new drug discovery releases, the industry is recalibrating expectations around AI.</itunes:summary>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>RxPulse Daily: AI Biotech Arms &amp; Hospital Automation</title>
-      <description>Today&apos;s briefing explores a major surge in healthcare cyber breaches tied to AI threats, innovative funding and expansions in AI drug discovery, and new hospital operational tools ranging from smart beds to regional demand forecasting.</description>
-      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-15&amp;edition=deep</link>
-      <guid isPermaLink="false">rxpulse-daily-2026-12-15-deep</guid>
-      <pubDate>Tue, 15 Dec 2026 09:50:04 GMT</pubDate>
-      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-15-deep.mp3" length="2406620" type="audio/mpeg" />
-      <itunes:duration>06:41</itunes:duration>
-      <itunes:summary>Today&apos;s briefing explores a major surge in healthcare cyber breaches tied to AI threats, innovative funding and expansions in AI drug discovery, and new hospital operational tools ranging from smart beds to regional demand forecasting.</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
