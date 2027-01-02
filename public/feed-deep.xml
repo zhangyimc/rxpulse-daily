@@ -6,13 +6,24 @@
     <atom:link href="https://rxpulse-daily-123.web.app/feed-deep.xml" rel="self" type="application/rss+xml" />
     <description>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 01 Jan 2027 09:50:21 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 09:49:33 GMT</lastBuildDate>
     <itunes:author>RxPulse Daily</itunes:author>
     <itunes:summary>Extended in-depth morning audio briefing on AI breakthroughs across pharmaceuticals, drug discovery, clinical trials, and healthcare.</itunes:summary>
     <itunes:category text="Science" />
     <itunes:category text="Technology" />
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://rxpulse-daily-123.web.app/icons/icon.svg" />
+    <item>
+      <title>AI Clinical Trial Security, Hospital Data Breaches &amp; 2027 Biotech Trends</title>
+      <description>Today we examine the growing intersection of artificial intelligence and healthcare infrastructure on Saturday, January 2, 2027. Key developments include escalating cybersecurity risks in clinical trials, major hospital data leaks, and the expansion of AI-driven healthcare investments heading into the new year.</description>
+      <link>https://rxpulse-daily-123.web.app/?ep=2027-01-02&amp;edition=deep</link>
+      <guid isPermaLink="false">rxpulse-daily-2027-01-02-deep</guid>
+      <pubDate>Sat, 02 Jan 2027 09:49:33 GMT</pubDate>
+      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2027-01-02-deep.mp3" length="2539532" type="audio/mpeg" />
+      <itunes:duration>07:03</itunes:duration>
+      <itunes:summary>Today we examine the growing intersection of artificial intelligence and healthcare infrastructure on Saturday, January 2, 2027. Key developments include escalating cybersecurity risks in clinical trials, major hospital data leaks, and the expansion of AI-driven healthcare investments heading into the new year.</itunes:summary>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>AI Drug Discovery Milestones and Hospital Cyber Threats</title>
       <description>Today on RxPulse Daily, we examine how artificial intelligence is transforming medicine development and clinical tools as the industry enters 2027. We also cover crucial updates on hospital cybersecurity incidents and healthcare AI deployments across global health systems.</description>
@@ -165,17 +176,6 @@
       <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-19-deep.mp3" length="2411084" type="audio/mpeg" />
       <itunes:duration>06:42</itunes:duration>
       <itunes:summary>Today&apos;s briefing explores major investments in AI drug discovery including Anthropic&apos;s $100 million biotech play, new automation and platform partnerships from Evotec and Odyssey, and cutting-edge clinical AI deployments in skin screening and orthopedics.</itunes:summary>
-      <itunes:explicit>false</itunes:explicit>
-    </item>
-    <item>
-      <title>AI in Drug Discovery Funding Surge and the Limits of Chatbot Diagnostics</title>
-      <description>Today we look at a massive funding surge for AI drug discovery and a UK-backed mission to compress pre-clinical timelines. We also examine new clinical warnings regarding patients using AI chatbots for diagnostic scans.</description>
-      <link>https://rxpulse-daily-123.web.app/?ep=2026-12-18&amp;edition=deep</link>
-      <guid isPermaLink="false">rxpulse-daily-2026-12-18-deep</guid>
-      <pubDate>Fri, 18 Dec 2026 09:53:44 GMT</pubDate>
-      <enclosure url="https://rxpulse-daily-123.web.app/episodes/2026-12-18-deep.mp3" length="2595980" type="audio/mpeg" />
-      <itunes:duration>07:13</itunes:duration>
-      <itunes:summary>Today we look at a massive funding surge for AI drug discovery and a UK-backed mission to compress pre-clinical timelines. We also examine new clinical warnings regarding patients using AI chatbots for diagnostic scans.</itunes:summary>
       <itunes:explicit>false</itunes:explicit>
     </item>
   </channel>
